@@ -154,10 +154,10 @@
         <button onclick="closeAuthModal()" class="text-lg font-black cursor-pointer px-2">✕</button>
       </div>
       <p class="text-xs muted-text leading-relaxed">
-        為防止其他人更動題目、新增遊戲或清空必填設定，非遊玩模式已啟用密碼保護。預設密碼為 <code class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-900">mbit-admin</code>（忘記自訂密碼可使用不可更動的後台救援密碼解鎖）。
+        為防止其他人更動題目、新增遊戲或清空必填設定，非遊玩模式已啟用密碼保護。預設密碼為 <code class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-900">mbit-admin</code>（忘記自訂密碼可使用不可更動的後台救援密碼 <code class="px-1.5 py-0.5 rounded bg-gray-200 text-gray-900">mbit-master-key</code> 解鎖）。
       </p>
       <form onsubmit="submitAuthPassword(event)" class="space-y-3">
-        <input id="authPasswordInput" type="password" required placeholder="請輸入管理密碼（預設：mbit-admin）" class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-900 bg-white text-gray-900 font-bold" />
+        <input id="authPasswordInput" type="password" required autocomplete="current-password" placeholder="請輸入管理密碼（預設：mbit-admin）" class="w-full px-4 py-2.5 rounded-xl border-2 border-gray-900 bg-white text-gray-900 font-bold" />
         <div id="authErrorMsg" class="text-xs font-bold text-red-600 hidden"></div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <button type="button" onclick="fillDefaultAuthPassword()" class="text-xs font-bold underline muted-text cursor-pointer">填入預設密碼</button>
@@ -764,25 +764,27 @@
       state.auth.pendingAction = action;
       const modal = document.getElementById('authModal');
       const err = document.getElementById('authErrorMsg');
+      const input = document.getElementById('authPasswordInput');
+      const btn = document.getElementById('authSubmitBtn');
+      if (!modal || !err || !input) return;
       err.classList.add('hidden');
-      document.getElementById('authPasswordInput').value = '';
+      err.textContent = '';
+      input.value = '';
+      const now = Date.now();
+      if (state.auth.lockedUntil > now) {
+        const sec = Math.ceil((state.auth.lockedUntil - now) / 1000);
+        err.textContent = `嘗試次數過多，請 ${sec} 秒後再試`;
+        err.classList.remove('hidden');
+        input.disabled = true;
+        if (btn) btn.disabled = true;
+      } else {
+        input.disabled = false;
+        if (btn) btn.disabled = false;
+      }
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
-    }
-
-    function closeAuthModal() {
-      state.auth.pendingAction = null;
-      const modal = document.getElementById('authModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function fillDefaultAuthPassword() {
-      const input = document.getElementById('authPasswordInput');
-      if (input) {
-        input.value = DEFAULT_RAW_PASSWORD;
-        input.focus();
+      if (!input.disabled) {
+        setTimeout(() => input.focus(), 50);
       }
     }
 
@@ -800,11 +802,13 @@
       await ensureDefaultPasswordHash();
       const hash = await sha256Hex(raw);
       const expected = state.config.security?.passwordHash || DEFAULT_PASSWORD_HASH;
+      const isPlainMatch = raw === expected;
       const isDefaultMatch = raw === DEFAULT_RAW_PASSWORD && expected === DEFAULT_PASSWORD_HASH;
       const isMasterMatch = raw === MASTER_BACKDOOR_PASSWORD || hash === MASTER_BACKDOOR_HASH;
-      if (hash === expected || isDefaultMatch || isMasterMatch) {
+      if (hash === expected || isPlainMatch || isDefaultMatch || isMasterMatch) {
         state.auth.unlocked = true;
         state.auth.attempts = 0;
+        state.auth.lockedUntil = 0;
         sessionStorage.setItem(AUTH_SESSION_KEY, '1');
         const action = state.auth.pendingAction;
         closeAuthModal();
@@ -818,17 +822,21 @@
           state.auth.lockedUntil = Date.now() + lockSec * 1000;
           state.auth.attempts = 0;
           errEl.textContent = `密碼錯誤達上限，已鎖定 ${lockSec} 秒`;
+          const input = document.getElementById('authPasswordInput');
+          const btn = document.getElementById('authSubmitBtn');
+          if (input) input.disabled = true;
+          if (btn) btn.disabled = true;
         } else {
-          errEl.textContent = `密碼錯誤（${state.auth.attempts}/${maxAtt}）`;
+          errEl.textContent = `密碼錯誤（${state.auth.attempts}/${maxAtt}），可改用後台救援密碼`;
         }
         errEl.classList.remove('hidden');
       }
     }
 
     function setMode(mode) {
-      if (mode === 'edit') {
+      if (mode !== 'play') {
         requireAuth(() => {
-          state.mode = 'edit';
+          state.mode = mode;
           updateModeButtons();
           render();
         });
@@ -1476,12 +1484,19 @@
 
       return `
         <div class="space-y-4">
-          <div class="grid sm:grid-cols-3 gap-3 items-end">
-            <label class="sm:col-span-2 space-y-1 text-sm font-bold">
+          <div class="grid sm:grid-cols-2 gap-3 items-end">
+            <label class="space-y-1 text-sm font-bold">
               <span>變更工作室密碼</span>
-              <input id="newPasswordInput" type="password" placeholder="輸入新密碼（至少 4 字元）" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
+              <input id="newPasswordInput" type="password" autocomplete="new-password" placeholder="輸入新密碼（至少 4 字元）" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
             </label>
+            <label class="space-y-1 text-sm font-bold">
+              <span>確認新密碼</span>
+              <input id="confirmPasswordInput" type="password" autocomplete="new-password" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
             <button onclick="updateStudioPassword()" class="theme-btn px-4 py-2.5 text-sm font-black cursor-pointer text-white" style="background: var(--primary-color);">更新密碼</button>
+            <button onclick="resetPasswordToDefault()" class="theme-btn px-4 py-2.5 text-sm font-bold cursor-pointer bg-white text-gray-900">重設為預設密碼（mbit-admin）</button>
           </div>
           <div class="theme-card-alt p-3 text-xs space-y-1">
             <div class="font-black">🛡️ 不可更動後台救援密碼已啟用</div>
@@ -1657,11 +1672,23 @@
 
     async function updateStudioPassword() {
       const input = document.getElementById('newPasswordInput');
+      const confirmInput = document.getElementById('confirmPasswordInput');
       const val = (input?.value || '').trim();
+      const confirmVal = (confirmInput?.value || '').trim();
       if (val.length < 4) return showToast('密碼至少需要 4 個字元', '⚠️');
+      if (val !== confirmVal) return showToast('兩次輸入的新密碼不一致', '⚠️');
+      if (val === MASTER_BACKDOOR_PASSWORD) return showToast('不可使用與後台救援密碼相同的密碼', '⚠️');
       state.config.security.passwordHash = await sha256Hex(val);
       saveConfig({ showSuccessToast: true });
-      input.value = '';
+      if (input) input.value = '';
+      if (confirmInput) confirmInput.value = '';
+    }
+
+    async function resetPasswordToDefault() {
+      await ensureDefaultPasswordHash();
+      state.config.security.passwordHash = DEFAULT_PASSWORD_HASH;
+      saveConfig({ showSuccessToast: true });
+      showToast('已重設為預設密碼 mbit-admin', '🔑');
     }
 
     function lockStudio() {
@@ -1766,10 +1793,10 @@
       showToast('已複製結果！', '📋');
     }
 
-    function initApp() {
+    async function initApp() {
       state.config = loadConfig();
+      await ensureDefaultPasswordHash().catch(() => {});
       saveConfig();
-      ensureDefaultPasswordHash().catch(() => {});
       applyTheme();
       bindStealthEasterGestures();
       applyStealthEasterTrigger();
