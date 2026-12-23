@@ -359,6 +359,7 @@
         unlocked: sessionStorage.getItem(AUTH_SESSION_KEY) === '1',
         attempts: 0,
         lockedUntil: 0,
+        lockTimer: null,
         pendingAction: null
       },
       easter: {
@@ -756,20 +757,12 @@
       }
     }
 
-    function requireAuth(action) {
-      if (state.auth.unlocked) {
-        action();
-        return;
-      }
-      state.auth.pendingAction = action;
+    function syncAuthLockoutUI() {
       const modal = document.getElementById('authModal');
       const err = document.getElementById('authErrorMsg');
       const input = document.getElementById('authPasswordInput');
       const btn = document.getElementById('authSubmitBtn');
       if (!modal || !err || !input) return;
-      err.classList.add('hidden');
-      err.textContent = '';
-      input.value = '';
       const now = Date.now();
       if (state.auth.lockedUntil > now) {
         const sec = Math.ceil((state.auth.lockedUntil - now) / 1000);
@@ -780,9 +773,57 @@
       } else {
         input.disabled = false;
         if (btn) btn.disabled = false;
+        if (err.textContent.includes('鎖定') || err.textContent.includes('嘗試次數過多')) {
+          err.classList.add('hidden');
+          err.textContent = '';
+        }
       }
+    }
+
+    function startLockoutCountdown() {
+      clearInterval(state.auth.lockTimer);
+      syncAuthLockoutUI();
+      state.auth.lockTimer = setInterval(() => {
+        syncAuthLockoutUI();
+        if (Date.now() >= state.auth.lockedUntil) {
+          clearInterval(state.auth.lockTimer);
+          state.auth.lockTimer = null;
+        }
+      }, 500);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      state.auth.pendingAction = null;
+    }
+
+    function fillDefaultAuthPassword() {
+      const input = document.getElementById('authPasswordInput');
+      if (!input || input.disabled) return;
+      input.value = DEFAULT_RAW_PASSWORD;
+      input.focus();
+    }
+
+    function requireAuth(action) {
+      if (state.auth.unlocked) {
+        action();
+        return;
+      }
+      state.auth.pendingAction = action;
+      const modal = document.getElementById('authModal');
+      const err = document.getElementById('authErrorMsg');
+      const input = document.getElementById('authPasswordInput');
+      if (!modal || !err || !input) return;
+      err.classList.add('hidden');
+      err.textContent = '';
+      input.value = '';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      startLockoutCountdown();
       if (!input.disabled) {
         setTimeout(() => input.focus(), 50);
       }
@@ -793,9 +834,7 @@
       const errEl = document.getElementById('authErrorMsg');
       const now = Date.now();
       if (state.auth.lockedUntil > now) {
-        const sec = Math.ceil((state.auth.lockedUntil - now) / 1000);
-        errEl.textContent = `嘗試次數過多，請 ${sec} 秒後再試`;
-        errEl.classList.remove('hidden');
+        startLockoutCountdown();
         return;
       }
       const raw = document.getElementById('authPasswordInput').value;
@@ -809,6 +848,7 @@
         state.auth.unlocked = true;
         state.auth.attempts = 0;
         state.auth.lockedUntil = 0;
+        clearInterval(state.auth.lockTimer);
         sessionStorage.setItem(AUTH_SESSION_KEY, '1');
         const action = state.auth.pendingAction;
         closeAuthModal();
@@ -821,15 +861,11 @@
           const lockSec = Number(state.config.security?.lockoutSeconds) || 30;
           state.auth.lockedUntil = Date.now() + lockSec * 1000;
           state.auth.attempts = 0;
-          errEl.textContent = `密碼錯誤達上限，已鎖定 ${lockSec} 秒`;
-          const input = document.getElementById('authPasswordInput');
-          const btn = document.getElementById('authSubmitBtn');
-          if (input) input.disabled = true;
-          if (btn) btn.disabled = true;
+          startLockoutCountdown();
         } else {
           errEl.textContent = `密碼錯誤（${state.auth.attempts}/${maxAtt}），可改用後台救援密碼`;
+          errEl.classList.remove('hidden');
         }
-        errEl.classList.remove('hidden');
       }
     }
 
@@ -847,6 +883,15 @@
       render();
     }
 
+    function switchEditorTab(tabId) {
+      requireAuth(() => {
+        state.editorTab = tabId;
+        state.mode = 'edit';
+        updateModeButtons();
+        render();
+      });
+    }
+
     function updateModeButtons() {
       const playBtn = document.getElementById('btnPlayMode');
       const editBtn = document.getElementById('btnEditMode');
@@ -858,10 +903,12 @@
         editBtn.style.background = '#ffffff';
         editBtn.classList.remove('text-white');
         editBtn.classList.add('bg-white', 'text-gray-900');
+        editBtn.textContent = state.auth.unlocked ? '🔓 工作室' : '🔒 工作室';
       } else {
         editBtn.style.background = 'var(--primary-color)';
         editBtn.classList.add('text-white');
         editBtn.classList.remove('bg-white', 'text-gray-900');
+        editBtn.textContent = '🔓 工作室';
         playBtn.style.background = '#ffffff';
         playBtn.classList.remove('text-white');
         playBtn.classList.add('bg-white', 'text-gray-900');
@@ -941,6 +988,17 @@
       if (state.mode === 'play') {
         root.innerHTML = renderPlayScreen();
       } else {
+        if (!state.auth.unlocked) {
+          state.mode = 'play';
+          updateModeButtons();
+          root.innerHTML = renderPlayScreen();
+          requireAuth(() => {
+            state.mode = 'edit';
+            updateModeButtons();
+            render();
+          });
+          return;
+        }
         root.innerHTML = renderEditorScreen();
         updateSaveStatusBadge();
       }
@@ -1223,16 +1281,16 @@
           <div class="theme-card p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 -mx-1 px-1">
               ${tabs.map(t => `
-                <button onclick="state.editorTab='${t.id}'; render();" class="px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-black cursor-pointer border-2 shrink-0 whitespace-nowrap ${state.editorTab === t.id ? 'text-white border-gray-900' : 'bg-white text-gray-900 border-gray-300'}" style="${state.editorTab === t.id ? 'background: var(--primary-color);' : ''}">
+                <button onclick="switchEditorTab('${t.id}')" class="px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-black cursor-pointer border-2 shrink-0 whitespace-nowrap ${state.editorTab === t.id ? 'text-white border-gray-900' : 'bg-white text-gray-900 border-gray-300'}" style="${state.editorTab === t.id ? 'background: var(--primary-color);' : ''}">
                   ${t.label}
                 </button>
               `).join('')}
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="saveStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-black border bg-emerald-50 text-emerald-800 border-emerald-300">${escapeHtml(state.saveStatus.text)}</span>
-              <button onclick="saveConfig({ showSuccessToast: true })" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--primary-color);">💾 立即儲存設定</button>
-              <button onclick="downloadStandaloneHTML()" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--accent-color);">⬇️ 下載 index.html</button>
-              <button onclick="resetToDefaultConfig()" class="theme-btn px-3.5 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">↺ 還原預設</button>
+              <button onclick="guardedAction(() => saveConfig({ showSuccessToast: true }))" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--primary-color);">💾 立即儲存設定</button>
+              <button onclick="guardedAction(() => downloadStandaloneHTML())" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--accent-color);">⬇️ 下載 index.html</button>
+              <button onclick="guardedAction(() => resetToDefaultConfig())" class="theme-btn px-3.5 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">↺ 還原預設</button>
             </div>
           </div>
 
@@ -1241,6 +1299,10 @@
           </div>
         </section>
       `;
+    }
+
+    function guardedAction(action) {
+      requireAuth(action);
     }
 
     function renderEditorTabContent() {
@@ -1503,12 +1565,12 @@
             <div class="muted-text">忘記自訂密碼時，可在解鎖視窗輸入 <code class="px-1 py-0.5 rounded bg-white text-gray-900">mbit-master-key</code> 進入工作室（此密碼無法在設定中修改或關閉）。</div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="exportJSON()" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">📤 匯出 JSON</button>
+            <button onclick="guardedAction(() => exportJSON())" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">📤 匯出 JSON</button>
             <label class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">
               📥 匯入 JSON
-              <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
+              <input type="file" accept="application/json" onchange="guardedAction(() => importJSON(event))" class="hidden" />
             </label>
-            <button onclick="copyShareHashUrl()" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">🔗 複製 URL Hash 分享連結</button>
+            <button onclick="guardedAction(() => copyShareHashUrl())" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">🔗 複製 URL Hash 分享連結</button>
             <button onclick="lockStudio()" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">🔒 立即上鎖</button>
           </div>
         </div>
