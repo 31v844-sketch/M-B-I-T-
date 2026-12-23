@@ -261,12 +261,12 @@
         message: '你居然在沒有任何提示的情況下摸到這個角落了。這份測驗沒有醫學根據，但你觀察力很高。'
       },
       types: [
-        { code: 'CHAOS', title: '群組已讀亂回王', emoji: '🌀', color: '#f97316', summary: '什麼都說好，但約那天永遠在加班或睡過頭。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarType: 'OVER', similarNote: '同樣容易把簡單的事演成連續劇。', manual: '請在活動前 48 小時用占卜確認其是否真的出門。' },
-        { code: 'GOBLIN', title: '深夜冰箱巡邏員', emoji: '🧀', color: '#10b981', summary: '白天像正常人，晚上只靠起司與冷氣續命。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarType: 'MENU', similarNote: '對食物有超乎常人的執著與敏銳度。', manual: '晚上十點後請勿期待秒回訊息。' },
-        { code: 'OVER', title: '腦內小劇場導演', emoji: '🎬', color: '#8b5cf6', summary: '對方回「嗯」，你已經寫完三季分手劇本。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarType: 'CHAOS', similarNote: '情緒起伏快，常常先腦補再行動。', manual: '看到已讀不回請先去喝水，不要直接開拍。' },
-        { code: 'MENU', title: '菜單掃描儀', emoji: '🧾', color: '#eab308', summary: '進餐廳三秒算出 CP 值，點餐絕不踩雷。', bestMatch: 'GOBLIN', worstMatch: 'OVER', similarType: 'LOGIC', similarNote: '都習慣先算清楚再做決定。', manual: '吃飯時請坐其旁邊，負責付錢就好。' },
-        { code: 'LOGIC', title: '感情除錯工程師', emoji: '🛠️', color: '#0ea5e9', summary: '朋友哭訴時，第一句先問當初為什麼答應。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarType: 'MENU', similarNote: '偏理性派，不太吃情緒勒索那一套。', manual: '需要拍拍時請先提醒其關掉終端機。' },
-        { code: 'VIBE', title: '情緒價值批發商', emoji: '✨', color: '#ec4899', summary: '就算全場翻車，也能用一句沒事啦好酷圓過去。', bestMatch: 'CHAOS', worstMatch: 'GOBLIN', similarType: 'CHAOS', similarNote: '都能在混亂現場穩住氣氛。', manual: '聚會必備吉祥物，請定期投餵點心。' }
+        { code: 'CHAOS', title: '群組已讀亂回王', emoji: '🌀', color: '#f97316', summary: '什麼都說好，但約那天永遠在加班或睡過頭。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarTypes: ['OVER', 'VIBE'], similarNote: '同樣容易把簡單的事演成連續劇。', manual: '請在活動前 48 小時用占卜確認其是否真的出門。' },
+        { code: 'GOBLIN', title: '深夜冰箱巡邏員', emoji: '🧀', color: '#10b981', summary: '白天像正常人，晚上只靠起司與冷氣續命。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarTypes: ['MENU'], similarNote: '對食物有超乎常人的執著與敏銳度。', manual: '晚上十點後請勿期待秒回訊息。' },
+        { code: 'OVER', title: '腦內小劇場導演', emoji: '🎬', color: '#8b5cf6', summary: '對方回「嗯」，你已經寫完三季分手劇本。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarTypes: ['CHAOS'], similarNote: '情緒起伏快，常常先腦補再行動。', manual: '看到已讀不回請先去喝水，不要直接開拍。' },
+        { code: 'MENU', title: '菜單掃描儀', emoji: '🧾', color: '#eab308', summary: '進餐廳三秒算出 CP 值，點餐絕不踩雷。', bestMatch: 'GOBLIN', worstMatch: 'OVER', similarTypes: ['LOGIC'], similarNote: '都習慣先算清楚再做決定。', manual: '吃飯時請坐其旁邊，負責付錢就好。' },
+        { code: 'LOGIC', title: '感情除錯工程師', emoji: '🛠️', color: '#0ea5e9', summary: '朋友哭訴時，第一句先問當初為什麼答應。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarTypes: ['MENU'], similarNote: '偏理性派，不太吃情緒勒索那一套。', manual: '需要拍拍時請先提醒其關掉終端機。' },
+        { code: 'VIBE', title: '情緒價值批發商', emoji: '✨', color: '#ec4899', summary: '就算全場翻車，也能用一句沒事啦好酷圓過去。', bestMatch: 'CHAOS', worstMatch: 'GOBLIN', similarTypes: ['CHAOS'], similarNote: '都能在混亂現場穩住氣氛。', manual: '聚會必備吉祥物，請定期投餵點心。' }
       ],
       questions: [
         {
@@ -352,13 +352,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return clone(DEFAULT_CONFIG);
         const parsed = JSON.parse(raw);
+        const rawTypes = Array.isArray(parsed.types) && parsed.types.length ? parsed.types.slice(0, MAX_TYPES) : clone(DEFAULT_CONFIG.types);
+        const normalizedTypes = rawTypes.map(t => {
+          const legacyList = t.similarType ? [t.similarType] : [];
+          const list = Array.isArray(t.similarTypes) ? t.similarTypes : legacyList;
+          return {
+            ...t,
+            similarTypes: Array.from(new Set(list.filter(Boolean)))
+          };
+        });
         return {
           ...clone(DEFAULT_CONFIG),
           ...parsed,
           meta: { ...clone(DEFAULT_CONFIG.meta), ...(parsed.meta || {}) },
           security: { ...clone(DEFAULT_CONFIG.security), ...(parsed.security || {}) },
           easterEgg: { ...clone(DEFAULT_CONFIG.easterEgg), ...(parsed.easterEgg || {}) },
-          types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types.slice(0, MAX_TYPES) : clone(DEFAULT_CONFIG.types),
+          types: normalizedTypes,
           questions: Array.isArray(parsed.questions) && parsed.questions.length ? parsed.questions.slice(0, MAX_QUESTIONS) : clone(DEFAULT_CONFIG.questions)
         };
       } catch (err) {
@@ -786,12 +795,23 @@
             </div>
 
             ${(() => {
-              const similar = typeMap[winner.similarType];
-              if (!similar && !winner.similarNote) return '';
+              const selectedCodes = Array.isArray(winner.similarTypes)
+                ? winner.similarTypes
+                : (winner.similarType ? [winner.similarType] : []);
+              const similarList = selectedCodes.map(code => typeMap[code]).filter(Boolean);
+              if (!similarList.length && !winner.similarNote) return '';
               return `
-                <div class="theme-card-alt p-4 space-y-1">
-                  <div class="text-xs font-black uppercase tracking-wider" style="color: var(--primary-color);">🪞 自定義相似人格</div>
-                  <div class="font-black text-base">${similar ? `${escapeHtml(similar.emoji)} ${escapeHtml(similar.title)}（${escapeHtml(similar.code)}）` : escapeHtml(winner.similarType || '')}</div>
+                <div class="theme-card-alt p-4 space-y-2">
+                  <div class="text-xs font-black uppercase tracking-wider" style="color: var(--primary-color);">🪞 自定義相似人格（可複選）</div>
+                  ${similarList.length ? `
+                    <div class="flex flex-wrap gap-2">
+                      ${similarList.map(sim => `
+                        <span class="px-3 py-1 rounded-full text-xs font-black bg-white text-gray-900 border border-gray-300">
+                          ${escapeHtml(sim.emoji)} ${escapeHtml(sim.title)}（${escapeHtml(sim.code)}）
+                        </span>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                   ${winner.similarNote ? `<p class="text-sm muted-text leading-relaxed">${escapeHtml(winner.similarNote)}</p>` : ''}
                 </div>
               `;
@@ -892,49 +912,21 @@
                 <button onclick="removeType(${i})" class="px-2.5 py-2 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer">刪除</button>
                 <input type="text" value="${escapeHtml(t.summary)}" oninput="state.config.types[${i}].summary = this.value; saveConfig();" placeholder="一句話評語" class="sm:col-span-3 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs" />
                 <input type="text" value="${escapeHtml(t.manual)}" oninput="state.config.types[${i}].manual = this.value; saveConfig();" placeholder="使用說明書" class="sm:col-span-3 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs" />
-                <div class="sm:col-span-3 flex items-center gap-2">
-                  <span class="text-[11px] font-bold muted-text shrink-0">相似人格</span>
-                  <select onchange="state.config.types[${i}].similarType = this.value; saveConfig(); render();" class="flex-1 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs font-bold">
-                    <option value="">無指定</option>
-                    ${state.config.types.map(optType => `<option value="${escapeHtml(optType.code)}" ${optType.code === (t.similarType || '') ? 'selected' : ''}>${escapeHtml(optType.emoji)} ${escapeHtml(optType.title)} (${escapeHtml(optType.code)})</option>`).join('')}
-                  </select>
-                </div>
-                <input type="text" value="${escapeHtml(t.similarNote || '')}" oninput="state.config.types[${i}].similarNote = this.value; saveConfig();" placeholder="自定義相似人格說明（選填）" class="sm:col-span-3 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs" />
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      if (state.editorTab === 'questions') {
-        return `
-          <div class="flex items-center justify-between">
-            <div class="text-sm font-bold">題庫管理（最多 ${MAX_QUESTIONS} 題，每題 4 選項累加分數）</div>
-            <button onclick="addQuestion()" class="theme-btn px-4 py-2 text-xs font-black cursor-pointer text-white" style="background: var(--primary-color);">+ 新增題目</button>
-          </div>
-          <div class="space-y-4">
-            ${state.config.questions.map((q, qi) => `
-              <div class="theme-card-alt p-4 space-y-3">
-                <div class="flex gap-2">
-                  <span class="px-2.5 py-2 rounded-lg bg-gray-900 text-white text-xs font-black">Q${qi + 1}</span>
-                  <input type="text" value="${escapeHtml(q.prompt)}" oninput="state.config.questions[${qi}].prompt = this.value; saveConfig();" class="flex-1 px-3 py-2 rounded-lg border bg-white text-gray-900 text-sm font-bold" />
-                  <button onclick="removeQuestion(${qi})" class="px-3 py-2 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer">刪除</button>
-                </div>
-                <div class="grid sm:grid-cols-2 gap-2">
-                  ${q.options.map((opt, oi) => {
-                    const firstType = state.config.types[0]?.code || 'CHAOS';
-                    const targetCode = Object.keys(opt.weights || {})[0] || firstType;
-                    const pts = opt.weights?.[targetCode] ?? 2;
-                    return `
-                      <div class="flex gap-1.5 bg-white p-2 rounded-lg border">
-                        <input type="text" value="${escapeHtml(opt.label)}" oninput="state.config.questions[${qi}].options[${oi}].label = this.value; saveConfig();" class="flex-1 text-xs text-gray-900 outline-none" />
-                        <select onchange="updateOptionWeight(${qi}, ${oi}, this.value, ${pts})" class="text-xs font-bold border rounded px-1 text-gray-900">
-                          ${state.config.types.map(t => `<option value="${escapeHtml(t.code)}" ${t.code === targetCode ? 'selected' : ''}>${escapeHtml(t.code)}</option>`).join('')}
-                        </select>
-                        <input type="number" min="0" max="10" value="${pts}" oninput="updateOptionWeight(${qi}, ${oi}, '${escapeHtml(targetCode)}', Number(this.value))" class="w-12 text-xs font-bold border rounded px-1 text-gray-900" />
-                      </div>
-                    `;
-                  }).join('')}
+                <div class="sm:col-span-6 bg-white p-2.5 rounded-lg border space-y-2">
+                  <div class="text-[11px] font-bold muted-text">相似人格（可複選）</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${state.config.types.map(optType => {
+                      const currentList = Array.isArray(t.similarTypes) ? t.similarTypes : (t.similarType ? [t.similarType] : []);
+                      const checked = currentList.includes(optType.code);
+                      return `
+                        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${checked ? 'bg-orange-100 border-orange-500 text-orange-950' : 'bg-gray-50 border-gray-200 text-gray-700'}">
+                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSimilarType(${i}, '${escapeHtml(optType.code)}', this.checked)" class="rounded" />
+                          <span>${escapeHtml(optType.emoji)} ${escapeHtml(optType.code)}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                  <input type="text" value="${escapeHtml(t.similarNote || '')}" oninput="state.config.types[${i}].similarNote = this.value; saveConfig();" placeholder="自定義相似人格說明（選填）" class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-gray-900 text-xs" />
                 </div>
               </div>
             `).join('')}
@@ -1019,10 +1011,25 @@
         summary: '請填寫一句話評語。',
         bestMatch: state.config.types[0]?.code || '',
         worstMatch: '',
-        similarType: state.config.types[0]?.code || '',
+        similarTypes: state.config.types[0]?.code ? [state.config.types[0].code] : [],
         similarNote: '',
         manual: '請填寫使用說明書。'
       });
+      saveConfig();
+      render();
+    }
+
+    function toggleSimilarType(typeIndex, targetCode, checked) {
+      const targetType = state.config.types[typeIndex];
+      if (!targetType) return;
+      const current = new Set(Array.isArray(targetType.similarTypes) ? targetType.similarTypes : (targetType.similarType ? [targetType.similarType] : []));
+      if (checked) {
+        current.add(targetCode);
+      } else {
+        current.delete(targetCode);
+      }
+      targetType.similarTypes = Array.from(current);
+      delete targetType.similarType;
       saveConfig();
       render();
     }
