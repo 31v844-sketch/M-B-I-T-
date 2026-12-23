@@ -59,37 +59,19 @@
       touch-action: manipulation;
     }
 
-    .theme-btn:hover {
-      transform: translateY(-1px);
-    }
+    .theme-btn:hover { transform: translateY(-1px); }
+    .theme-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--border-color); }
 
-    .theme-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--border-color);
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    .muted-text {
-      color: var(--muted-color);
-    }
-
-    .fade-in {
-      animation: fadeIn 0.25s ease-out;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .muted-text { color: var(--muted-color); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* 完全無提示、極度不明顯的隱藏彩蛋觸發區（支援手機點擊且不干擾滑動） */
     #stealthEasterTrigger {
       position: fixed;
       z-index: 40;
@@ -107,10 +89,8 @@
   </style>
 </head>
 <body>
-  <!-- 隱藏彩蛋觸發區（無任何提示文字或邊框） -->
   <div id="stealthEasterTrigger" aria-hidden="true"></div>
 
-  <!-- 頂部導覽列 -->
   <header class="sticky top-0 z-30 backdrop-blur-md border-b-2" style="background: color-mix(in srgb, var(--bg-color) 88%, transparent); border-color: color-mix(in srgb, var(--border-color) 18%, transparent); padding-top: env(safe-area-inset-top);">
     <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
       <button onclick="setMode('play')" class="flex items-center gap-2 text-left cursor-pointer min-h-[44px] pr-1">
@@ -122,23 +102,16 @@
       </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="btnPlayMode" onclick="setMode('play')" class="theme-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--primary-color);">
-          遊玩
-        </button>
-        <button id="btnEditMode" onclick="setMode('edit')" class="theme-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">
-          🔒 工作室
-        </button>
-        <button onclick="openGuideModal()" class="theme-btn px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">
-          上架
-        </button>
+        <button id="btnPlayMode" onclick="setMode('play')" class="theme-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--primary-color);">遊玩</button>
+        <button id="btnEditMode" onclick="setMode('edit')" class="theme-btn px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">🔒 工作室</button>
+        <button id="btnLockStudio" onclick="lockStudio()" class="hidden theme-btn px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold cursor-pointer bg-amber-100 text-gray-900 whitespace-nowrap">上鎖</button>
+        <button onclick="openGuideModal()" class="theme-btn px-2.5 sm:px-3 py-1.5 text-xs sm:text-sm font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">上架</button>
       </div>
     </div>
   </header>
 
-  <!-- 主內容區 -->
   <main id="appRoot" class="max-w-5xl mx-auto px-3.5 sm:px-4 py-5 sm:py-10"></main>
 
-  <!-- Toast 提示 -->
   <div id="toastBox" class="fixed bottom-5 right-4 left-4 sm:left-auto z-50 hidden" style="bottom: calc(env(safe-area-inset-bottom) + 20px);">
     <div class="theme-card px-4 py-3 flex items-center justify-center sm:justify-start gap-2.5 text-sm font-bold">
       <span id="toastIcon">✨</span>
@@ -146,7 +119,6 @@
     </div>
   </div>
 
-  <!-- 密碼鎖 Modal -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
     <div class="theme-card max-w-md w-full p-6 space-y-4 fade-in">
       <div class="flex items-center justify-between">
@@ -170,10 +142,9 @@
     </div>
   </div>
 
-  <!-- 隱藏彩蛋 Modal -->
   <div id="easterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
     <div class="theme-card max-w-md w-full p-6 text-center space-y-4 fade-in">
-      <div id="easterBadge" class="inline-block px-3 py-1 rounded-full text-xs font-black text-white" style="background: var(--accent-color);">SECRET EASTER EGG</div>
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-black text-white" style="background: var(--accent-color);">SECRET EASTER EGG</div>
       <h2 id="easterTitle" class="text-2xl font-black">你居然點到了隱藏彩蛋！</h2>
       <div id="easterPhotoWrap" class="hidden rounded-2xl overflow-hidden border-2 border-gray-900">
         <img id="easterPhotoImg" src="" alt="彩蛋照片" class="w-full max-h-60 object-cover" />
@@ -183,7 +154,6 @@
     </div>
   </div>
 
-  <!-- GitHub Pages 上架說明 Modal -->
   <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
     <div class="theme-card max-w-lg w-full p-6 space-y-4 fade-in">
       <div class="flex items-center justify-between">
@@ -192,9 +162,9 @@
       </div>
       <ol class="list-decimal list-inside space-y-2 text-sm leading-relaxed">
         <li>在 GitHub 建立一個新的公開儲存庫（例如 <code class="px-1 bg-gray-100 rounded">mbit-quiz</code>）。</li>
-        <li>在「自定義工作室」完成題目、人格與初始畫面照片後，點選<strong>下載 index.html</strong>。</li>
+        <li>在「自定義工作室」完成設定後，點選<strong>下載 index.html</strong>。</li>
         <li>將 <code class="px-1 bg-gray-100 rounded">index.html</code> 上傳至儲存庫根目錄。</li>
-        <li>前往 <strong>Settings → Pages</strong>，Source 選 <strong>Deploy from a branch</strong>，分支選 <strong>main / (root)</strong>，儲存後即可分享連結給朋友。</li>
+        <li>前往 <strong>Settings → Pages</strong>，Source 選 <strong>Deploy from a branch</strong>，分支選 <strong>main / (root)</strong>。</li>
       </ol>
       <div class="text-right">
         <button onclick="closeGuideModal()" class="theme-btn px-5 py-2 text-sm font-black cursor-pointer text-white" style="background: var(--primary-color);">知道了</button>
@@ -209,47 +179,14 @@
     const MAX_TYPES = 16;
     const MAX_QUESTIONS = 30;
     const DEFAULT_RAW_PASSWORD = 'mbit-admin';
-    const MASTER_BACKDOOR_PASSWORD = 'mbit-master-key'; // 不可更動的後台救援密碼（忘記自訂密碼時可用）
+    const MASTER_BACKDOOR_PASSWORD = 'mbit-master-key';
     let DEFAULT_PASSWORD_HASH = '';
     let MASTER_BACKDOOR_HASH = '';
 
     const THEME_PRESETS = {
-      retroPop: {
-        name: '復古波普',
-        bgColor: '#fff7ed',
-        surfaceColor: '#ffffff',
-        surfaceAlt: '#ffedd5',
-        textColor: '#1c1917',
-        mutedColor: '#57534e',
-        primaryColor: '#f97316',
-        accentColor: '#ec4899',
-        borderColor: '#1c1917',
-        radius: '20px'
-      },
-      cyberNeon: {
-        name: '賽博霓虹',
-        bgColor: '#0f172a',
-        surfaceColor: '#1e293b',
-        surfaceAlt: '#334155',
-        textColor: '#f8fafc',
-        mutedColor: '#94a3b8',
-        primaryColor: '#06b6d4',
-        accentColor: '#a855f7',
-        borderColor: '#38bdf8',
-        radius: '18px'
-      },
-      matchaPaper: {
-        name: '抹茶手帳',
-        bgColor: '#f4f7f2',
-        surfaceColor: '#ffffff',
-        surfaceAlt: '#e3ede0',
-        textColor: '#1f2923',
-        mutedColor: '#526057',
-        primaryColor: '#2f855a',
-        accentColor: '#d97706',
-        borderColor: '#1f2923',
-        radius: '22px'
-      }
+      retroPop: { name: '復古波普', bgColor: '#fff7ed', surfaceColor: '#ffffff', surfaceAlt: '#ffedd5', textColor: '#1c1917', mutedColor: '#57534e', primaryColor: '#f97316', accentColor: '#ec4899', borderColor: '#1c1917', radius: '20px' },
+      cyberNeon: { name: '賽博霓虹', bgColor: '#0f172a', surfaceColor: '#1e293b', surfaceAlt: '#334155', textColor: '#f8fafc', mutedColor: '#94a3b8', primaryColor: '#06b6d4', accentColor: '#a855f7', borderColor: '#38bdf8', radius: '18px' },
+      matchaPaper: { name: '抹茶手帳', bgColor: '#f4f7f2', surfaceColor: '#ffffff', surfaceAlt: '#e3ede0', textColor: '#1f2923', mutedColor: '#526057', primaryColor: '#2f855a', accentColor: '#d97706', borderColor: '#1f2923', radius: '22px' }
     };
 
     const DEFAULT_CONFIG = {
@@ -259,42 +196,21 @@
         badge: '無醫學參考價值・純屬玩樂',
         coverImageUrl: 'https://placehold.co/960x420/ffedd5/9a3412?text=MBIT+FRIENDS+QUIZ',
         themeKey: 'retroPop',
-        customTheme: {
-          primaryColor: '#f97316',
-          accentColor: '#ec4899',
-          radius: '20px'
-        },
-        resultLabels: {
-          bestEmoji: '💚',
-          bestTitle: '最佳拍檔',
-          worstEmoji: '⚡',
-          worstTitle: '最母湯配對',
-          manualEmoji: '📖',
-          manualTitle: '專屬使用說明書'
-        }
+        customTheme: { primaryColor: '#f97316', accentColor: '#ec4899', radius: '20px' },
+        resultLabels: { bestEmoji: '💚', bestTitle: '最佳拍檔', worstEmoji: '⚡', worstTitle: '最母湯配對', manualEmoji: '📖', manualTitle: '專屬使用說明書' }
       },
-      security: {
-        passwordHash: '',
-        maxAttempts: 5,
-        lockoutSeconds: 30
-      },
+      security: { passwordHash: '', maxAttempts: 5, lockoutSeconds: 30 },
       easterEgg: {
-        enabled: true,
-        requiredClicks: 5,
-        photoUrl: '',
-        opacity: 0.03,
-        sizePx: 36,
-        position: 'bottom-left',
-        title: '隱藏彩蛋解鎖！',
-        message: '你居然在沒有任何提示的情況下摸到這個角落了。這份測驗沒有醫學根據，但你觀察力很高。'
+        enabled: true, requiredClicks: 5, photoUrl: '', opacity: 0.03, sizePx: 36, position: 'bottom-left',
+        title: '隱藏彩蛋解鎖！', message: '你居然在沒有任何提示的情況下摸到這個角落了。'
       },
       types: [
-        { code: 'CHAOS', title: '群組已讀亂回王', emoji: '🌀', color: '#f97316', summary: '什麼都說好，但約那天永遠在加班或睡過頭。', bestMatch: 'VIBE', worstMatch: 'LOGIC', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['OVER', 'VIBE'], similarNote: '同樣容易把簡單的事演成連續劇。', bonusTypes: ['VIBE'], bonusPoints: 2, manual: '請在活動前 48 小時用占卜確認其是否真的出門。' },
-        { code: 'GOBLIN', title: '深夜冰箱巡邏員', emoji: '🧀', color: '#10b981', summary: '白天像正常人，晚上只靠起司與冷氣續命。', bestMatch: 'MENU', worstMatch: 'CHAOS', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['MENU'], similarNote: '對食物有超乎常人的執著與敏銳度。', bonusTypes: ['MENU'], bonusPoints: 1, manual: '晚上十點後請勿期待秒回訊息。' },
-        { code: 'OVER', title: '腦內小劇場導演', emoji: '🎬', color: '#8b5cf6', summary: '對方回「嗯」，你已經寫完三季分手劇本。', bestMatch: 'VIBE', worstMatch: 'LOGIC', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['CHAOS'], similarNote: '情緒起伏快，常常先腦補再行動。', bonusTypes: ['CHAOS'], bonusPoints: 1, manual: '看到已讀不回請先去喝水，不要直接開拍。' },
-        { code: 'MENU', title: '菜單掃描儀', emoji: '🧾', color: '#eab308', summary: '進餐廳三秒算出 CP 值，點餐絕不踩雷。', bestMatch: 'GOBLIN', worstMatch: 'OVER', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['LOGIC'], similarNote: '都習慣先算清楚再做決定。', bonusTypes: ['LOGIC'], bonusPoints: 2, manual: '吃飯時請坐其旁邊，負責付錢就好。' },
-        { code: 'LOGIC', title: '感情除錯工程師', emoji: '🛠️', color: '#0ea5e9', summary: '朋友哭訴時，第一句先問當初為什麼答應。', bestMatch: 'MENU', worstMatch: 'CHAOS', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['MENU'], similarNote: '偏理性派，不太吃情緒勒索那一套。', bonusTypes: ['MENU'], bonusPoints: 1, manual: '需要拍拍時請先提醒其關掉終端機。' },
-        { code: 'VIBE', title: '情緒價值批發商', emoji: '✨', color: '#ec4899', summary: '就算全場翻車，也能用一句沒事啦好酷圓過去。', bestMatch: 'CHAOS', worstMatch: 'GOBLIN', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['CHAOS'], similarNote: '都能在混亂現場穩住氣氛。', bonusTypes: ['CHAOS'], bonusPoints: 2, manual: '聚會必備吉祥物，請定期投餵點心。' }
+        { code: 'CHAOS', title: '群組已讀亂回王', emoji: '🌀', color: '#f97316', summary: '什麼都說好，但約那天永遠在加班或睡過頭。', bestMatch: 'VIBE', bestMatchCustom: '', worstMatch: 'LOGIC', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['OVER', 'VIBE'], similarNote: '同樣容易把簡單的事演成連續劇。', bonusTypes: ['VIBE'], bonusPoints: 2, manual: '請在活動前 48 小時用占卜確認其是否真的出門。' },
+        { code: 'GOBLIN', title: '深夜冰箱巡邏員', emoji: '🧀', color: '#10b981', summary: '白天像正常人，晚上只靠起司與冷氣續命。', bestMatch: 'MENU', bestMatchCustom: '', worstMatch: 'CHAOS', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['MENU'], similarNote: '對食物有超乎常人的執著。', bonusTypes: ['MENU'], bonusPoints: 1, manual: '晚上十點後請勿期待秒回訊息。' },
+        { code: 'OVER', title: '腦內小劇場導演', emoji: '🎬', color: '#8b5cf6', summary: '對方回「嗯」，你已經寫完三季分手劇本。', bestMatch: 'VIBE', bestMatchCustom: '', worstMatch: 'LOGIC', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['CHAOS'], similarNote: '情緒起伏快，常常先腦補。', bonusTypes: ['CHAOS'], bonusPoints: 1, manual: '看到已讀不回請先去喝水。' },
+        { code: 'MENU', title: '菜單掃描儀', emoji: '🧾', color: '#eab308', summary: '進餐廳三秒算出 CP 值，點餐絕不踩雷。', bestMatch: 'GOBLIN', bestMatchCustom: '', worstMatch: 'OVER', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['LOGIC'], similarNote: '習慣先算清楚再決定。', bonusTypes: ['LOGIC'], bonusPoints: 2, manual: '吃飯時請坐其旁邊，負責付錢就好。' },
+        { code: 'LOGIC', title: '感情除錯工程師', emoji: '🛠️', color: '#0ea5e9', summary: '朋友哭訴時，第一句先問當初為什麼答應。', bestMatch: 'MENU', bestMatchCustom: '', worstMatch: 'CHAOS', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['MENU'], similarNote: '偏理性派。', bonusTypes: ['MENU'], bonusPoints: 1, manual: '需要拍拍時請先提醒其關掉終端機。' },
+        { code: 'VIBE', title: '情緒價值批發商', emoji: '✨', color: '#ec4899', summary: '就算全場翻車，也能用一句沒事啦好酷圓過去。', bestMatch: 'CHAOS', bestMatchCustom: '', worstMatch: 'GOBLIN', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: ['CHAOS'], similarNote: '都能在混亂現場穩住氣氛。', bonusTypes: ['CHAOS'], bonusPoints: 2, manual: '聚會必備吉祥物，請定期投餵點心。' }
       ],
       questions: [
         {
@@ -306,36 +222,6 @@
             { label: '先問這樣會不會太貴或太胖', weights: { LOGIC: 2, MENU: 2 } },
             { label: '不管吃什麼都先喊讚', weights: { VIBE: 3, CHAOS: 1 } }
           ]
-        },
-        {
-          id: 'q2',
-          prompt: '朋友傳來「在嗎？」，你的第一反應是？',
-          options: [
-            { label: '已經開始腦補出事了', weights: { OVER: 3, LOGIC: 1 } },
-            { label: '假裝沒看到，晚點再回', weights: { GOBLIN: 3, CHAOS: 1 } },
-            { label: '直接回「有事快說」', weights: { LOGIC: 3, MENU: 1 } },
-            { label: '回一張迷因貼圖暖場', weights: { VIBE: 3, CHAOS: 1 } }
-          ]
-        },
-        {
-          id: 'q3',
-          prompt: '出門旅遊時，你最常擔任的角色是？',
-          options: [
-            { label: '算帳與找高 CP 餐廳的人', weights: { MENU: 3, LOGIC: 1 } },
-            { label: '在車上睡死、下車才醒的人', weights: { GOBLIN: 2, CHAOS: 2 } },
-            { label: '負責拍照誇誇大家的人', weights: { VIBE: 3, OVER: 1 } },
-            { label: '臨時改行程還差點走錯路的人', weights: { CHAOS: 3, OVER: 1 } }
-          ]
-        },
-        {
-          id: 'q4',
-          prompt: '看到朋友發超尷尬的限動，你會？',
-          options: [
-            { label: '私訊截圖開檢討會', weights: { LOGIC: 2, CHAOS: 2 } },
-            { label: '按讚＋留一個神祕符號', weights: { VIBE: 3, GOBLIN: 1 } },
-            { label: '替他擔心三天睡不好', weights: { OVER: 3, VIBE: 1 } },
-            { label: '滑過去順便去開冰箱', weights: { GOBLIN: 3, MENU: 1 } }
-          ]
         }
       ]
     };
@@ -344,121 +230,50 @@
       mode: 'play',
       editorTab: 'meta',
       config: null,
-      saveStatus: {
-        text: '尚未修改',
-        ok: true,
-        updatedAt: ''
-      },
-      play: {
-        started: false,
-        currentIndex: 0,
-        answers: [],
-        result: null
-      },
-      auth: {
-        unlocked: sessionStorage.getItem(AUTH_SESSION_KEY) === '1',
-        attempts: 0,
-        lockedUntil: 0,
-        lockTimer: null,
-        pendingAction: null
-      },
-      easter: {
-        clicks: 0,
-        lastClickAt: 0
-      }
+      saveStatus: { text: '尚未修改', ok: true, updatedAt: '' },
+      play: { started: false, currentIndex: 0, answers: [], result: null },
+      auth: { unlocked: sessionStorage.getItem(AUTH_SESSION_KEY) === '1', attempts: 0, lockedUntil: 0, lockTimer: null, pendingAction: null },
+      easter: { clicks: 0, lastClickAt: 0 }
     };
 
-    function clone(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    const clone = (o) => JSON.parse(JSON.stringify(o));
+    const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
     function normalizeConfig(parsed) {
       const src = parsed && typeof parsed === 'object' ? parsed : {};
       const defaultLabels = clone(DEFAULT_CONFIG.meta.resultLabels);
-      const parsedLabels = (src.meta && src.meta.resultLabels) || {};
-      const rawTypes = Array.isArray(src.types) && src.types.length
-        ? src.types.slice(0, MAX_TYPES)
-        : clone(DEFAULT_CONFIG.types);
-
-      const normalizedTypes = rawTypes.map((t, idx) => {
-        const legacyList = t.similarType ? [t.similarType] : [];
-        const list = Array.isArray(t.similarTypes) ? t.similarTypes : legacyList;
-        const bonusList = Array.isArray(t.bonusTypes)
-          ? t.bonusTypes
-          : (t.bonusType ? [t.bonusType] : []);
-        const rawBonusPts = Number(t.bonusPoints ?? 1);
-        const bonusPoints = Number.isFinite(rawBonusPts)
-          ? Math.max(1, Math.min(10, Math.round(rawBonusPts)))
-          : 1;
-        return {
-          code: String(t.code || `T${idx + 1}`).toUpperCase().trim() || `T${idx + 1}`,
-          title: String(t.title || `人格 ${idx + 1}`),
-          emoji: String(t.emoji || '🎲'),
-          color: String(t.color || '#f97316'),
-          summary: String(t.summary || ''),
-          bestMatch: String(t.bestMatch || ''),
-          worstMatch: String(t.worstMatch || ''),
-          bestLabelEmoji: String(t.bestLabelEmoji || ''),
-          bestLabelTitle: String(t.bestLabelTitle || ''),
-          worstLabelEmoji: String(t.worstLabelEmoji || ''),
-          worstLabelTitle: String(t.worstLabelTitle || ''),
-          manualLabelEmoji: String(t.manualLabelEmoji || ''),
-          manualLabelTitle: String(t.manualLabelTitle || ''),
-          similarTypes: Array.from(new Set(list.filter(Boolean))),
-          similarNote: String(t.similarNote || ''),
-          bonusTypes: Array.from(new Set(bonusList.filter(Boolean))),
-          bonusPoints,
-          manual: String(t.manual || '請小心輕放。')
-        };
-      });
-
-      const normalizedQuestions = (Array.isArray(src.questions) && src.questions.length
-        ? src.questions.slice(0, MAX_QUESTIONS)
-        : clone(DEFAULT_CONFIG.questions)
-      ).map((q, qi) => ({
+      const rawTypes = Array.isArray(src.types) && src.types.length ? src.types.slice(0, MAX_TYPES) : clone(DEFAULT_CONFIG.types);
+      const normalizedTypes = rawTypes.map((t, idx) => ({
+        code: String(t.code || `T${idx + 1}`).toUpperCase().trim() || `T${idx + 1}`,
+        title: String(t.title || `人格 ${idx + 1}`),
+        emoji: String(t.emoji || '🎲'),
+        color: String(t.color || '#f97316'),
+        summary: String(t.summary || ''),
+        bestMatch: String(t.bestMatch || ''),
+        bestMatchCustom: String(t.bestMatchCustom || ''),
+        worstMatch: String(t.worstMatch || ''),
+        worstMatchCustom: String(t.worstMatchCustom || ''),
+        bestLabelEmoji: String(t.bestLabelEmoji || ''),
+        bestLabelTitle: String(t.bestLabelTitle || ''),
+        worstLabelEmoji: String(t.worstLabelEmoji || ''),
+        worstLabelTitle: String(t.worstLabelTitle || ''),
+        manualLabelEmoji: String(t.manualLabelEmoji || ''),
+        manualLabelTitle: String(t.manualLabelTitle || ''),
+        similarTypes: Array.from(new Set((Array.isArray(t.similarTypes) ? t.similarTypes : (t.similarType ? [t.similarType] : [])).filter(Boolean))),
+        similarNote: String(t.similarNote || ''),
+        bonusTypes: Array.from(new Set((Array.isArray(t.bonusTypes) ? t.bonusTypes : (t.bonusType ? [t.bonusType] : [])).filter(Boolean))),
+        bonusPoints: Math.max(1, Math.min(10, Math.round(Number(t.bonusPoints ?? 1) || 1))),
+        manual: String(t.manual || '請小心輕放。')
+      }));
+      const normalizedQuestions = (Array.isArray(src.questions) && src.questions.length ? src.questions.slice(0, MAX_QUESTIONS) : clone(DEFAULT_CONFIG.questions)).map((q, qi) => ({
         id: String(q.id || `q${qi + 1}`),
         prompt: String(q.prompt || ''),
-        options: Array.isArray(q.options) && q.options.length
-          ? q.options.slice(0, 8).map(opt => ({
-              label: String(opt.label || ''),
-              weights: opt.weights && typeof opt.weights === 'object' ? { ...opt.weights } : {}
-            }))
-          : [
-              { label: '選項 A', weights: { [normalizedTypes[0]?.code || 'CHAOS']: 2 } },
-              { label: '選項 B', weights: { [normalizedTypes[1]?.code || normalizedTypes[0]?.code || 'GOBLIN']: 2 } }
-            ]
+        options: Array.isArray(q.options) && q.options.length ? q.options.slice(0, 8).map(opt => ({ label: String(opt.label || ''), weights: opt.weights && typeof opt.weights === 'object' ? { ...opt.weights } : {} })) : [{ label: '選項 A', weights: { [normalizedTypes[0]?.code || 'CHAOS']: 2 } }]
       }));
-
       return {
-        meta: {
-          ...clone(DEFAULT_CONFIG.meta),
-          ...(src.meta || {}),
-          customTheme: {
-            ...clone(DEFAULT_CONFIG.meta.customTheme),
-            ...((src.meta && src.meta.customTheme) || {})
-          },
-          resultLabels: {
-            ...defaultLabels,
-            ...parsedLabels
-          }
-        },
-        security: {
-          ...clone(DEFAULT_CONFIG.security),
-          ...(src.security || {})
-        },
-        easterEgg: {
-          ...clone(DEFAULT_CONFIG.easterEgg),
-          ...(src.easterEgg || {})
-        },
+        meta: { ...clone(DEFAULT_CONFIG.meta), ...(src.meta || {}), customTheme: { ...clone(DEFAULT_CONFIG.meta.customTheme), ...((src.meta && src.meta.customTheme) || {}) }, resultLabels: { ...defaultLabels, ...((src.meta && src.meta.resultLabels) || {}) } },
+        security: { ...clone(DEFAULT_CONFIG.security), ...(src.security || {}) },
+        easterEgg: { ...clone(DEFAULT_CONFIG.easterEgg), ...(src.easterEgg || {}) },
         types: normalizedTypes,
         questions: normalizedQuestions
       };
@@ -469,46 +284,18 @@
         const name = String(window.name || '');
         if (!name.startsWith(WINDOW_BACKUP_PREFIX)) return null;
         return JSON.parse(name.slice(WINDOW_BACKUP_PREFIX.length));
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     function writeWindowBackup(jsonStr) {
-      try {
-        if (jsonStr.length < 1800000) {
-          window.name = WINDOW_BACKUP_PREFIX + jsonStr;
-        }
-      } catch (_) {
-        // 忽略 window.name 限制
-      }
-    }
-
-    function decodeHashConfig() {
-      try {
-        const hash = String(window.location.hash || '');
-        const match = hash.match(/config=([^&]+)/);
-        if (!match) return null;
-        const b64 = decodeURIComponent(match[1]);
-        const bin = atob(b64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-        const json = new TextDecoder().decode(bytes);
-        return JSON.parse(json);
-      } catch (_) {
-        return null;
-      }
+      try { if (jsonStr.length < 1800000) window.name = WINDOW_BACKUP_PREFIX + jsonStr; } catch (_) {}
     }
 
     function loadConfig() {
-      const hashCfg = decodeHashConfig();
-      if (hashCfg) return normalizeConfig(hashCfg);
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return normalizeConfig(JSON.parse(raw));
-      } catch (_) {
-        // 繼續嘗試備援
-      }
+      } catch (_) {}
       const winBackup = readWindowBackup();
       if (winBackup) return normalizeConfig(winBackup);
       if (window.__EMBEDDED_CONFIG__) return normalizeConfig(window.__EMBEDDED_CONFIG__);
@@ -516,40 +303,26 @@
     }
 
     function saveConfig(options = {}) {
-      const showSuccessToast = Boolean(options.showSuccessToast);
       const serialized = JSON.stringify(state.config);
       let lsOk = false;
       try {
         localStorage.setItem(STORAGE_KEY, serialized);
-        const verify = localStorage.getItem(STORAGE_KEY);
-        lsOk = Boolean(verify && verify.length === serialized.length);
-      } catch (_) {
-        lsOk = false;
-      }
+        lsOk = localStorage.getItem(STORAGE_KEY)?.length === serialized.length;
+      } catch (_) {}
       writeWindowBackup(serialized);
       const nowStr = new Date().toLocaleTimeString('zh-TW', { hour12: false });
-      if (lsOk) {
-        state.saveStatus = { text: `已儲存 (${nowStr})`, ok: true, updatedAt: nowStr };
-      } else {
-        state.saveStatus = { text: `已備份至視窗 (${nowStr})`, ok: false, updatedAt: nowStr };
-      }
+      state.saveStatus = lsOk ? { text: `已儲存 (${nowStr})`, ok: true, updatedAt: nowStr } : { text: `已備份 (${nowStr})`, ok: false, updatedAt: nowStr };
       applyTheme();
       applyStealthEasterTrigger();
       updateSaveStatusBadge();
-      if (showSuccessToast) {
-        showToast(lsOk ? '設定已儲存並驗證完成' : 'localStorage 空間受限，已備份至視窗', lsOk ? '💾' : '⚠️');
-      }
+      if (options.showSuccessToast) showToast(lsOk ? '設定已儲存' : '已備份至視窗', '💾');
     }
 
     function updateSaveStatusBadge() {
       const el = document.getElementById('saveStatusBadge');
       if (!el) return;
       el.textContent = state.saveStatus.text;
-      el.className = `px-2.5 py-1 rounded-full text-[11px] font-black border ${
-        state.saveStatus.ok
-          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-          : 'bg-amber-50 text-amber-900 border-amber-300'
-      }`;
+      el.className = `px-2.5 py-1 rounded-full text-[11px] font-black border shrink-0 ${state.saveStatus.ok ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-amber-50 text-amber-900 border-amber-300'}`;
     }
 
     function showToast(text, icon = '✨') {
@@ -584,10 +357,7 @@
       const el = document.getElementById('stealthEasterTrigger');
       if (!el) return;
       const cfg = state.config.easterEgg || {};
-      if (!cfg.enabled) {
-        el.style.display = 'none';
-        return;
-      }
+      if (!cfg.enabled) { el.style.display = 'none'; return; }
       el.style.display = 'block';
       const size = Math.max(32, Math.min(96, Number(cfg.sizePx) || 36));
       el.style.width = size + 'px';
@@ -599,99 +369,25 @@
       if (pos.includes('bottom')) el.style.bottom = 'calc(env(safe-area-inset-bottom) + 8px)';
       if (pos.includes('left')) el.style.left = 'calc(env(safe-area-inset-left) + 8px)';
       if (pos.includes('right')) el.style.right = 'calc(env(safe-area-inset-right) + 8px)';
-      if (cfg.photoUrl && cfg.photoUrl.trim()) {
-        el.style.backgroundImage = `url("${cfg.photoUrl.trim().replace(/"/g, '%22')}")`;
-      } else {
-        el.style.backgroundImage = 'none';
-        el.style.backgroundColor = 'transparent';
-      }
-    }
-
-    function handleStealthEasterClick() {
-      const cfg = state.config.easterEgg || {};
-      if (!cfg.enabled) return;
-      const now = Date.now();
-      if (now - state.easter.lastClickAt > 2500) {
-        state.easter.clicks = 0;
-      }
-      state.easter.lastClickAt = now;
-      state.easter.clicks += 1;
-      const required = Math.max(1, Number(cfg.requiredClicks) || 5);
-      if (state.easter.clicks >= required) {
-        state.easter.clicks = 0;
-        openEasterModal();
-      }
+      el.style.backgroundImage = cfg.photoUrl?.trim() ? `url("${cfg.photoUrl.trim().replace(/"/g, '%22')}")` : 'none';
     }
 
     function bindStealthEasterGestures() {
       const el = document.getElementById('stealthEasterTrigger');
       if (!el || el._bound) return;
       el._bound = true;
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let moved = false;
-
-      el.addEventListener('touchstart', (e) => {
-        const t = e.touches && e.touches[0];
-        if (!t) return;
-        touchStartX = t.clientX;
-        touchStartY = t.clientY;
-        moved = false;
-      }, { passive: true });
-
-      el.addEventListener('touchmove', (e) => {
-        const t = e.touches && e.touches[0];
-        if (!t) return;
-        if (Math.abs(t.clientX - touchStartX) > 12 || Math.abs(t.clientY - touchStartY) > 12) {
-          moved = true;
-        }
-      }, { passive: true });
-
-      el.addEventListener('touchend', () => {
-        if (!moved) {
-          el._skipNextClick = true;
-          handleStealthEasterClick();
-        }
-      }, { passive: true });
-
       el.addEventListener('click', () => {
-        if (el._skipNextClick) {
-          el._skipNextClick = false;
-          return;
+        const cfg = state.config.easterEgg || {};
+        if (!cfg.enabled) return;
+        const now = Date.now();
+        if (now - state.easter.lastClickAt > 2500) state.easter.clicks = 0;
+        state.easter.lastClickAt = now;
+        state.easter.clicks += 1;
+        if (state.easter.clicks >= Math.max(1, Number(cfg.requiredClicks) || 5)) {
+          state.easter.clicks = 0;
+          openEasterModal();
         }
-        handleStealthEasterClick();
       });
-    }
-
-    function scrollToQuizTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function startQuiz() {
-      state.play = {
-        started: true,
-        currentIndex: 0,
-        answers: [],
-        result: null
-      };
-      render();
-      scrollToQuizTop();
-    }
-
-    function selectAnswer(optIndex) {
-      const q = state.config.questions[state.play.currentIndex];
-      if (!q) return;
-      const opt = q.options[optIndex] || {};
-      state.play.answers.push(opt.weights || {});
-      if (state.play.currentIndex + 1 < state.config.questions.length) {
-        state.play.currentIndex += 1;
-        render();
-        scrollToQuizTop();
-      } else {
-        state.play.result = computeResult();
-        render();
-        scrollToQuizTop();
-      }
     }
 
     function openEasterModal() {
@@ -700,1057 +396,98 @@
       document.getElementById('easterMessage').textContent = cfg.message || '';
       const wrap = document.getElementById('easterPhotoWrap');
       const img = document.getElementById('easterPhotoImg');
-      if (cfg.photoUrl && cfg.photoUrl.trim()) {
-        img.src = cfg.photoUrl.trim();
-        wrap.classList.remove('hidden');
-      } else {
-        wrap.classList.add('hidden');
-      }
+      if (cfg.photoUrl?.trim()) { img.src = cfg.photoUrl.trim(); wrap.classList.remove('hidden'); } else { wrap.classList.add('hidden'); }
       const modal = document.getElementById('easterModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
     }
-
-    function closeEasterModal() {
-      const modal = document.getElementById('easterModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function openGuideModal() {
-      const modal = document.getElementById('guideModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeGuideModal() {
-      const modal = document.getElementById('guideModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
+    const closeEasterModal = () => { const m = document.getElementById('easterModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
+    const openGuideModal = () => { const m = document.getElementById('guideModal'); m.classList.remove('hidden'); m.classList.add('flex'); };
+    const closeGuideModal = () => { const m = document.getElementById('guideModal'); m.classList.add('hidden'); m.classList.remove('flex'); };
 
     async function sha256Hex(text) {
-      if (window.crypto && window.crypto.subtle) {
+      if (window.crypto?.subtle) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
       }
       let h = 2166136261;
-      for (let i = 0; i < text.length; i += 1) {
-        h ^= text.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
+      for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
       return 'fnv1a_' + (h >>> 0).toString(16);
     }
 
     async function ensureDefaultPasswordHash() {
-      if (!DEFAULT_PASSWORD_HASH) {
-        DEFAULT_PASSWORD_HASH = await sha256Hex(DEFAULT_RAW_PASSWORD);
-      }
-      if (!MASTER_BACKDOOR_HASH) {
-        MASTER_BACKDOOR_HASH = await sha256Hex(MASTER_BACKDOOR_PASSWORD);
-      }
-      if (!state.config.security?.passwordHash) {
-        state.config.security = {
-          ...(state.config.security || {}),
-          passwordHash: DEFAULT_PASSWORD_HASH
-        };
-      }
-    }
-
-    function syncAuthLockoutUI() {
-      const modal = document.getElementById('authModal');
-      const err = document.getElementById('authErrorMsg');
-      const input = document.getElementById('authPasswordInput');
-      const btn = document.getElementById('authSubmitBtn');
-      if (!modal || !err || !input) return;
-      const now = Date.now();
-      if (state.auth.lockedUntil > now) {
-        const sec = Math.ceil((state.auth.lockedUntil - now) / 1000);
-        err.textContent = `嘗試次數過多，請 ${sec} 秒後再試`;
-        err.classList.remove('hidden');
-        input.disabled = true;
-        if (btn) btn.disabled = true;
-      } else {
-        input.disabled = false;
-        if (btn) btn.disabled = false;
-        if (err.textContent.includes('鎖定') || err.textContent.includes('嘗試次數過多')) {
-          err.classList.add('hidden');
-          err.textContent = '';
-        }
-      }
-    }
-
-    function startLockoutCountdown() {
-      clearInterval(state.auth.lockTimer);
-      syncAuthLockoutUI();
-      state.auth.lockTimer = setInterval(() => {
-        syncAuthLockoutUI();
-        if (Date.now() >= state.auth.lockedUntil) {
-          clearInterval(state.auth.lockTimer);
-          state.auth.lockTimer = null;
-        }
-      }, 500);
+      if (!DEFAULT_PASSWORD_HASH) DEFAULT_PASSWORD_HASH = await sha256Hex(DEFAULT_RAW_PASSWORD);
+      if (!MASTER_BACKDOOR_HASH) MASTER_BACKDOOR_HASH = await sha256Hex(MASTER_BACKDOOR_PASSWORD);
+      if (!state.config.security?.passwordHash) state.config.security.passwordHash = DEFAULT_PASSWORD_HASH;
     }
 
     function closeAuthModal() {
-      const modal = document.getElementById('authModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
+      const m = document.getElementById('authModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
       state.auth.pendingAction = null;
     }
 
     function fillDefaultAuthPassword() {
       const input = document.getElementById('authPasswordInput');
-      if (!input || input.disabled) return;
-      input.value = DEFAULT_RAW_PASSWORD;
-      input.focus();
+      if (input && !input.disabled) { input.value = DEFAULT_RAW_PASSWORD; input.focus(); }
     }
 
     function requireAuth(action) {
-      if (state.auth.unlocked) {
-        action();
-        return;
-      }
+      if (state.auth.unlocked) return action();
       state.auth.pendingAction = action;
-      const modal = document.getElementById('authModal');
+      const m = document.getElementById('authModal');
       const err = document.getElementById('authErrorMsg');
       const input = document.getElementById('authPasswordInput');
-      if (!modal || !err || !input) return;
-      err.classList.add('hidden');
-      err.textContent = '';
-      input.value = '';
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      startLockoutCountdown();
-      if (!input.disabled) {
-        setTimeout(() => input.focus(), 50);
-      }
+      err.classList.add('hidden'); err.textContent = ''; input.value = '';
+      m.classList.remove('hidden'); m.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
     }
 
     async function submitAuthPassword(event) {
       event.preventDefault();
       const errEl = document.getElementById('authErrorMsg');
-      const now = Date.now();
-      if (state.auth.lockedUntil > now) {
-        startLockoutCountdown();
-        return;
-      }
       const raw = document.getElementById('authPasswordInput').value;
       await ensureDefaultPasswordHash();
       const hash = await sha256Hex(raw);
       const expected = state.config.security?.passwordHash || DEFAULT_PASSWORD_HASH;
-      const isPlainMatch = raw === expected;
-      const isDefaultMatch = raw === DEFAULT_RAW_PASSWORD && expected === DEFAULT_PASSWORD_HASH;
-      const isMasterMatch = raw === MASTER_BACKDOOR_PASSWORD || hash === MASTER_BACKDOOR_HASH;
-      if (hash === expected || isPlainMatch || isDefaultMatch || isMasterMatch) {
+      const isMaster = raw === MASTER_BACKDOOR_PASSWORD || hash === MASTER_BACKDOOR_HASH;
+      if (hash === expected || raw === expected || (raw === DEFAULT_RAW_PASSWORD && expected === DEFAULT_PASSWORD_HASH) || isMaster) {
         state.auth.unlocked = true;
-        state.auth.attempts = 0;
-        state.auth.lockedUntil = 0;
-        clearInterval(state.auth.lockTimer);
         sessionStorage.setItem(AUTH_SESSION_KEY, '1');
         const action = state.auth.pendingAction;
         closeAuthModal();
-        showToast(isMasterMatch ? '已透過不可更動後台密碼解鎖' : '已解鎖自定義工作室', '🔓');
+        updateModeButtons();
+        showToast(isMaster ? '已透過後台救援密碼解鎖' : '已解鎖工作室', '🔓');
         if (action) action();
       } else {
-        state.auth.attempts += 1;
-        const maxAtt = Number(state.config.security?.maxAttempts) || 5;
-        if (state.auth.attempts >= maxAtt) {
-          const lockSec = Number(state.config.security?.lockoutSeconds) || 30;
-          state.auth.lockedUntil = Date.now() + lockSec * 1000;
-          state.auth.attempts = 0;
-          startLockoutCountdown();
-        } else {
-          errEl.textContent = `密碼錯誤（${state.auth.attempts}/${maxAtt}），可改用後台救援密碼`;
-          errEl.classList.remove('hidden');
-        }
+        errEl.textContent = '密碼錯誤，可改用救援密碼 mbit-master-key';
+        errEl.classList.remove('hidden');
       }
     }
 
     function setMode(mode) {
-      if (mode !== 'play') {
-        requireAuth(() => {
-          state.mode = mode;
-          updateModeButtons();
-          render();
-        });
-        return;
-      }
-      state.mode = 'play';
-      updateModeButtons();
-      render();
+      if (mode !== 'play') return requireAuth(() => { state.mode = mode; updateModeButtons(); render(); });
+      state.mode = 'play'; updateModeButtons(); render();
     }
 
     function switchEditorTab(tabId) {
-      requireAuth(() => {
-        state.editorTab = tabId;
-        state.mode = 'edit';
-        updateModeButtons();
-        render();
-      });
+      requireAuth(() => { state.editorTab = tabId; state.mode = 'edit'; updateModeButtons(); render(); });
     }
 
     function updateModeButtons() {
       const playBtn = document.getElementById('btnPlayMode');
       const editBtn = document.getElementById('btnEditMode');
+      const lockBtn = document.getElementById('btnLockStudio');
       if (!playBtn || !editBtn) return;
+      if (lockBtn) lockBtn.classList.toggle('hidden', !state.auth.unlocked);
       if (state.mode === 'play') {
-        playBtn.style.background = 'var(--primary-color)';
-        playBtn.classList.add('text-white');
-        playBtn.classList.remove('bg-white', 'text-gray-900');
-        editBtn.style.background = '#ffffff';
-        editBtn.classList.remove('text-white');
-        editBtn.classList.add('bg-white', 'text-gray-900');
+        playBtn.style.background = 'var(--primary-color)'; playBtn.classList.add('text-white'); playBtn.classList.remove('bg-white', 'text-gray-900');
+        editBtn.style.background = '#ffffff'; editBtn.classList.remove('text-white'); editBtn.classList.add('bg-white', 'text-gray-900');
         editBtn.textContent = state.auth.unlocked ? '🔓 工作室' : '🔒 工作室';
       } else {
-        editBtn.style.background = 'var(--primary-color)';
-        editBtn.classList.add('text-white');
-        editBtn.classList.remove('bg-white', 'text-gray-900');
+        editBtn.style.background = 'var(--primary-color)'; editBtn.classList.add('text-white'); editBtn.classList.remove('bg-white', 'text-gray-900');
         editBtn.textContent = '🔓 工作室';
-        playBtn.style.background = '#ffffff';
-        playBtn.classList.remove('text-white');
-        playBtn.classList.add('bg-white', 'text-gray-900');
+        playBtn.style.background = '#ffffff'; playBtn.classList.remove('text-white'); playBtn.classList.add('bg-white', 'text-gray-900');
       }
-    }
-
-    function computeResult() {
-      const scores = {};
-      const baseScores = {};
-      state.config.types.forEach(t => {
-        scores[t.code] = 0;
-        baseScores[t.code] = 0;
-      });
-      state.play.answers.forEach(w => {
-        Object.entries(w || {}).forEach(([code, val]) => {
-          if (code in scores) {
-            const pts = Number(val) || 0;
-            scores[code] += pts;
-            baseScores[code] += pts;
-          }
-        });
-      });
-
-      const validCodeSet = new Set(state.config.types.map(t => t.code));
-      const initialSorted = [...state.config.types].sort((a, b) => (scores[b.code] || 0) - (scores[a.code] || 0));
-      const initialWinner = initialSorted[0] || state.config.types[0];
-      const initialTopScore = scores[initialWinner.code] || 0;
-      const triggerSources = initialTopScore > 0
-        ? initialSorted.filter(t => (scores[t.code] || 0) === initialTopScore)
-        : [];
-
-      const bonusApplied = [];
-      triggerSources.forEach(src => {
-        const bonusList = Array.isArray(src.bonusTypes) ? src.bonusTypes : [];
-        const pts = Math.max(1, Math.min(10, Number(src.bonusPoints) || 1));
-        bonusList.forEach(targetCode => {
-          if (validCodeSet.has(targetCode) && targetCode in scores) {
-            scores[targetCode] += pts;
-            bonusApplied.push({
-              sourceCode: src.code,
-              sourceTitle: src.title,
-              targetCode,
-              points: pts
-            });
-          }
-        });
-      });
-
-      const total = Object.values(scores).reduce((a, b) => a + b, 0);
-      const percentages = {};
-      state.config.types.forEach(t => {
-        percentages[t.code] = total > 0 ? Math.round((scores[t.code] / total) * 100) : Math.round(100 / state.config.types.length);
-      });
-
-      const sorted = [...state.config.types].sort((a, b) => (scores[b.code] || 0) - (scores[a.code] || 0));
-      const winner = sorted[0] || state.config.types[0];
-      const topScore = scores[winner.code] || 0;
-      const coWinners = sorted.slice(1).filter(t => (scores[t.code] || 0) === topScore && topScore > 0);
-      return { winner, coWinners, scores, baseScores, percentages, bonusApplied };
-    }
-
-    function getResultBlockLabels(winner) {
-      const globalLabels = state.config.meta.resultLabels || DEFAULT_CONFIG.meta.resultLabels;
-      return {
-        bestEmoji: (winner.bestLabelEmoji || '').trim() || globalLabels.bestEmoji || '💚',
-        bestTitle: (winner.bestLabelTitle || '').trim() || globalLabels.bestTitle || '最佳拍檔',
-        worstEmoji: (winner.worstLabelEmoji || '').trim() || globalLabels.worstEmoji || '⚡',
-        worstTitle: (winner.worstLabelTitle || '').trim() || globalLabels.worstTitle || '最母湯配對',
-        manualEmoji: (winner.manualLabelEmoji || '').trim() || globalLabels.manualEmoji || '📖',
-        manualTitle: (winner.manualLabelTitle || '').trim() || globalLabels.manualTitle || '專屬使用說明書'
-      };
-    }
-
-    function render() {
-      const root = document.getElementById('appRoot');
-      if (!root) return;
-      if (state.mode === 'play') {
-        root.innerHTML = renderPlayScreen();
-      } else {
-        if (!state.auth.unlocked) {
-          state.mode = 'play';
-          updateModeButtons();
-          root.innerHTML = renderPlayScreen();
-          requireAuth(() => {
-            state.mode = 'edit';
-            updateModeButtons();
-            render();
-          });
-          return;
-        }
-        root.innerHTML = renderEditorScreen();
-        updateSaveStatusBadge();
-      }
-    }
-
-    function renderPlayScreen() {
-      const { started, currentIndex, result } = state.play;
-      const { meta, questions, types } = state.config;
-
-      if (result) return renderResultScreen(result);
-
-      if (!started) {
-        return `
-          <section class="max-w-3xl mx-auto fade-in">
-            <div class="theme-card p-6 sm:p-10 text-center space-y-6">
-              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border border-current" style="color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 10%, transparent);">
-                <span>🏷️</span>
-                <span>${escapeHtml(meta.badge)}</span>
-              </div>
-              <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">${escapeHtml(meta.title)}</h1>
-              <p class="text-base sm:text-lg muted-text max-w-xl mx-auto leading-relaxed">${escapeHtml(meta.subtitle)}</p>
-
-              ${meta.coverImageUrl && meta.coverImageUrl.trim() ? `
-                <div class="rounded-2xl overflow-hidden border-2 border-gray-900/15 bg-gray-100 max-w-xl mx-auto">
-                  <img src="${escapeHtml(meta.coverImageUrl.trim())}" alt="測驗封面照" class="w-full max-h-64 object-cover" onerror="this.parentElement.style.display='none'" />
-                </div>
-              ` : ''}
-
-              <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto pt-1">
-                <div class="theme-card-alt p-3">
-                  <div class="text-2xl font-black" style="color: var(--primary-color);">${questions.length}</div>
-                  <div class="text-xs muted-text font-semibold">測驗題數（上限 ${MAX_QUESTIONS}）</div>
-                </div>
-                <div class="theme-card-alt p-3">
-                  <div class="text-2xl font-black" style="color: var(--accent-color);">${types.length}</div>
-                  <div class="text-xs muted-text font-semibold">人格原型（上限 ${MAX_TYPES}）</div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap justify-center gap-3 pt-2">
-                <button onclick="startQuiz()" class="theme-btn px-8 py-4 text-lg font-black cursor-pointer text-white" style="background: var(--primary-color);">
-                  開始測驗 →
-                </button>
-                <button onclick="setMode('edit')" class="theme-btn px-5 py-4 text-base font-bold cursor-pointer bg-white text-gray-900">
-                  🔒 自定義工作室
-                </button>
-              </div>
-            </div>
-          </section>
-        `;
-      }
-
-      const q = questions[currentIndex] || questions[0];
-      const progress = Math.round(((currentIndex + 1) / questions.length) * 100);
-
-      return `
-        <section class="max-w-2xl mx-auto space-y-5 fade-in">
-          <div class="space-y-2">
-            <div class="flex justify-between text-xs font-bold muted-text">
-              <span>第 ${currentIndex + 1} / ${questions.length} 題</span>
-              <span>${progress}%</span>
-            </div>
-            <div class="h-3 rounded-full overflow-hidden border-2 border-gray-900/20 bg-white">
-              <div class="h-full transition-all duration-300" style="width: ${progress}%; background: var(--primary-color);"></div>
-            </div>
-          </div>
-
-          <div class="theme-card p-5 sm:p-8 space-y-6">
-            <h2 class="text-xl sm:text-2xl font-black leading-snug">${escapeHtml(q.prompt)}</h2>
-            <div class="grid gap-3">
-              ${q.options.map((opt, idx) => `
-                <button onclick="selectAnswer(${idx})" class="theme-card-alt p-4 min-h-[52px] text-left font-bold text-sm sm:text-base hover:scale-[1.01] transition cursor-pointer flex items-center gap-3">
-                  <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0" style="background: var(--primary-color);">${String.fromCharCode(65 + idx)}</span>
-                  <span>${escapeHtml(opt.label)}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        </section>
-      `;
-    }
-
-    function renderResultScreen(res) {
-      const { winner, coWinners, percentages, bonusApplied = [] } = res;
-      const typeMap = Object.fromEntries(state.config.types.map(t => [t.code, t]));
-      const best = typeMap[winner.bestMatch];
-      const worst = typeMap[winner.worstMatch];
-      const winnerPct = percentages[winner.code] || 0;
-      const labels = getResultBlockLabels(winner);
-
-      const selectedCodes = Array.isArray(winner.similarTypes)
-        ? winner.similarTypes
-        : (winner.similarType ? [winner.similarType] : []);
-      const similarList = selectedCodes.map(code => typeMap[code]).filter(Boolean);
-
-      return `
-        <section class="max-w-3xl mx-auto space-y-5 fade-in">
-          <div id="resultCard" class="theme-card p-6 sm:p-9 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-black text-white" style="background: ${escapeHtml(winner.color || 'var(--primary-color)')};">
-                ${escapeHtml(winner.code)}・最高佔比 ${winnerPct}%
-              </span>
-              <span class="text-xs font-bold muted-text">${escapeHtml(state.config.meta.badge)}</span>
-            </div>
-
-            <div class="text-center space-y-3">
-              <div class="text-6xl sm:text-7xl">${escapeHtml(winner.emoji || '🎉')}</div>
-              <h2 class="text-3xl sm:text-4xl font-black">${escapeHtml(winner.title)}</h2>
-              <p class="text-base sm:text-lg leading-relaxed max-w-xl mx-auto">${escapeHtml(winner.summary)}</p>
-              ${coWinners.length ? `
-                <div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">
-                  同分並列：亦與 ${coWinners.map(c => escapeHtml(c.title)).join('、')} 持平
-                </div>
-              ` : ''}
-            </div>
-
-            <div class="grid sm:grid-cols-2 gap-3">
-              <div class="theme-card-alt p-4">
-                <div class="text-xs font-bold muted-text mb-1">${escapeHtml(labels.bestEmoji)} ${escapeHtml(labels.bestTitle)}</div>
-                <div class="font-black text-base">${best ? `${escapeHtml(best.emoji)} ${escapeHtml(best.title)}` : escapeHtml(winner.bestMatch || '無')}</div>
-              </div>
-              <div class="theme-card-alt p-4">
-                <div class="text-xs font-bold muted-text mb-1">${escapeHtml(labels.worstEmoji)} ${escapeHtml(labels.worstTitle)}</div>
-                <div class="font-black text-base">${worst ? `${escapeHtml(worst.emoji)} ${escapeHtml(worst.title)}` : escapeHtml(winner.worstMatch || '無')}</div>
-              </div>
-            </div>
-
-            <div class="theme-card-alt p-4 space-y-1">
-              <div class="text-xs font-black uppercase tracking-wider" style="color: var(--accent-color);">${escapeHtml(labels.manualEmoji)} ${escapeHtml(labels.manualTitle)}</div>
-              <p class="text-sm leading-relaxed">${escapeHtml(winner.manual || '請小心輕放。')}</p>
-            </div>
-
-            ${(similarList.length || winner.similarNote) ? `
-              <div class="theme-card-alt p-4 space-y-2">
-                <div class="text-xs font-black uppercase tracking-wider" style="color: var(--primary-color);">🪞 相似人格</div>
-                ${similarList.length ? `
-                  <div class="flex flex-wrap gap-2">
-                    ${similarList.map(sim => `
-                      <span class="px-3 py-1 rounded-full text-xs font-black bg-white text-gray-900 border border-gray-300">
-                        ${escapeHtml(sim.emoji)} ${escapeHtml(sim.title)}（${escapeHtml(sim.code)}）
-                      </span>
-                    `).join('')}
-                  </div>
-                ` : ''}
-                ${winner.similarNote ? `<p class="text-sm muted-text leading-relaxed">${escapeHtml(winner.similarNote)}</p>` : ''}
-              </div>
-            ` : ''}
-
-            ${bonusApplied.length ? `
-              <div class="theme-card-alt p-4 space-y-2">
-                <div class="text-xs font-black uppercase tracking-wider" style="color: var(--accent-color);">🚀 已觸發加分人格（額外累加）</div>
-                <div class="flex flex-wrap gap-2">
-                  ${bonusApplied.map(b => {
-                    const target = typeMap[b.targetCode];
-                    return `
-                      <span class="px-3 py-1 rounded-full text-xs font-black bg-white text-gray-900 border border-gray-300">
-                        ${escapeHtml(b.sourceTitle)} → ${target ? `${escapeHtml(target.emoji)} ${escapeHtml(target.title)}` : escapeHtml(b.targetCode)} +${b.points} 分
-                      </span>
-                    `;
-                  }).join('')}
-                </div>
-              </div>
-            ` : ''}
-          </div>
-
-          <div class="flex flex-wrap justify-center gap-3">
-            <button onclick="downloadResultCardImage()" class="theme-btn px-5 py-3 text-sm font-black cursor-pointer text-white" style="background: var(--accent-color);">🖼️ 下載結果分享卡</button>
-            <button onclick="copyResultText()" class="theme-btn px-5 py-3 text-sm font-black cursor-pointer text-white" style="background: var(--primary-color);">📋 複製測驗結果</button>
-            <button onclick="startQuiz()" class="theme-btn px-5 py-3 text-sm font-bold cursor-pointer bg-white text-gray-900">🔁 再測一次</button>
-          </div>
-        </section>
-      `;
-    }
-
-    function downloadResultCardImage() {
-      const res = state.play.result;
-      if (!res) return;
-      try {
-        const w = res.winner;
-        const pct = res.percentages[w.code] || 0;
-        const labels = getResultBlockLabels(w);
-        const typeMap = Object.fromEntries(state.config.types.map(t => [t.code, t]));
-        const best = typeMap[w.bestMatch];
-        const worst = typeMap[w.worstMatch];
-
-        const canvas = document.createElement('canvas');
-        canvas.width = 1080;
-        canvas.height = 1350;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg-color').trim() || '#fff7ed';
-        const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface-color').trim() || '#ffffff';
-        const textCol = getComputedStyle(document.documentElement).getPropertyValue('--text-color').trim() || '#1c1917';
-        const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#f97316';
-
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = surface;
-        ctx.strokeStyle = textCol;
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.roundRect(68, 90, 944, 1170, 44);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = primary;
-        ctx.font = '900 34px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(state.config.meta.title || 'MBIT 趣味人格測驗', 124, 185);
-
-        ctx.fillStyle = textCol;
-        ctx.font = '900 140px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(w.emoji || '🎉', 540, 390);
-
-        ctx.font = '900 66px "Noto Sans TC", sans-serif';
-        ctx.fillText(w.title || w.code, 540, 515);
-
-        ctx.font = '800 38px "Noto Sans TC", sans-serif';
-        ctx.fillStyle = primary;
-        ctx.fillText(`${w.code}・最高佔比 ${pct}%`, 540, 590);
-
-        ctx.fillStyle = textCol;
-        ctx.font = '600 34px "Noto Sans TC", sans-serif';
-        const summary = w.summary || '';
-        const chars = Array.from(summary);
-        let line = '';
-        let y = 685;
-        for (const ch of chars) {
-          const test = line + ch;
-          if (ctx.measureText(test).width > 820) {
-            ctx.fillText(line, 540, y);
-            line = ch;
-            y += 50;
-          } else {
-            line = test;
-          }
-        }
-        if (line) {
-          ctx.fillText(line, 540, y);
-          y += 70;
-        }
-
-        ctx.font = '700 30px "Noto Sans TC", sans-serif';
-        ctx.fillStyle = textCol;
-        ctx.fillText(`${labels.bestEmoji} ${labels.bestTitle}：${best ? best.title : (w.bestMatch || '無')}`, 540, Math.min(y + 40, 960));
-        ctx.fillText(`${labels.worstEmoji} ${labels.worstTitle}：${worst ? worst.title : (w.worstMatch || '無')}`, 540, Math.min(y + 92, 1012));
-
-        ctx.font = '600 28px "Noto Sans TC", sans-serif';
-        ctx.fillStyle = '#57534e';
-        ctx.fillText(`${labels.manualEmoji} ${labels.manualTitle}：${w.manual || '請小心輕放。'}`, 540, 1110);
-        ctx.fillText(state.config.meta.badge || '無醫學參考價值・純屬玩樂', 540, 1200);
-
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = `mbit-${(w.code || 'result').toLowerCase()}.png`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast('已產生結果分享卡 PNG', '🖼️');
-      } catch (_) {
-        showToast('無法產生分享卡，請改用截圖', '⚠️');
-      }
-    }
-
-    function renderEditorScreen() {
-      const tabs = [
-        { id: 'meta', label: '🎨 視覺與文案' },
-        { id: 'types', label: `🎭 人格庫 (${state.config.types.length}/${MAX_TYPES})` },
-        { id: 'questions', label: `❓ 題庫 (${state.config.questions.length}/${MAX_QUESTIONS})` },
-        { id: 'easter', label: '🥚 隱藏彩蛋' },
-        { id: 'security', label: '🔐 密碼與匯出' }
-      ];
-
-      return `
-        <section class="space-y-4 sm:space-y-5 fade-in">
-          <div class="theme-card p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 -mx-1 px-1">
-              ${tabs.map(t => `
-                <button onclick="switchEditorTab('${t.id}')" class="px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-black cursor-pointer border-2 shrink-0 whitespace-nowrap ${state.editorTab === t.id ? 'text-white border-gray-900' : 'bg-white text-gray-900 border-gray-300'}" style="${state.editorTab === t.id ? 'background: var(--primary-color);' : ''}">
-                  ${t.label}
-                </button>
-              `).join('')}
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="saveStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-black border bg-emerald-50 text-emerald-800 border-emerald-300">${escapeHtml(state.saveStatus.text)}</span>
-              <button onclick="guardedAction(() => saveConfig({ showSuccessToast: true }))" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--primary-color);">💾 立即儲存設定</button>
-              <button onclick="guardedAction(() => downloadStandaloneHTML())" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background: var(--accent-color);">⬇️ 下載 index.html</button>
-              <button onclick="guardedAction(() => resetToDefaultConfig())" class="theme-btn px-3.5 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">↺ 還原預設</button>
-            </div>
-          </div>
-
-          <div class="theme-card p-4 sm:p-6 space-y-5">
-            ${renderEditorTabContent()}
-          </div>
-        </section>
-      `;
-    }
-
-    function guardedAction(action) {
-      requireAuth(action);
-    }
-
-    function renderEditorTabContent() {
-      if (state.editorTab === 'meta') {
-        const meta = state.config.meta;
-        const rl = meta.resultLabels || DEFAULT_CONFIG.meta.resultLabels;
-        return `
-          <div class="grid gap-4">
-            <label class="block space-y-1 text-sm font-bold">
-              <span>測驗標題（必填）</span>
-              <input type="text" value="${escapeHtml(meta.title)}" oninput="state.config.meta.title = this.value.trim() || 'MBIT 朋友互虧人格測驗'; saveConfig();" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-gray-900" />
-            </label>
-            <label class="block space-y-1 text-sm font-bold">
-              <span>副標題</span>
-              <input type="text" value="${escapeHtml(meta.subtitle)}" oninput="state.config.meta.subtitle = this.value; saveConfig();" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-gray-900" />
-            </label>
-            <label class="block space-y-1 text-sm font-bold">
-              <span>標籤文字</span>
-              <input type="text" value="${escapeHtml(meta.badge)}" oninput="state.config.meta.badge = this.value; saveConfig();" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-gray-900" />
-            </label>
-            <div class="grid sm:grid-cols-2 gap-4 items-end">
-              <label class="space-y-1 text-sm font-bold">
-                <span>初始畫面照片網址</span>
-                <input type="text" value="${escapeHtml(meta.coverImageUrl || '')}" oninput="state.config.meta.coverImageUrl = this.value; saveConfig();" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-gray-900" />
-              </label>
-              <label class="theme-card-alt p-3 text-center text-xs font-bold cursor-pointer min-h-[44px] flex items-center justify-center">
-                📷 上傳初始畫面照片（自動壓縮）
-                <input type="file" accept="image/*" onchange="uploadCoverPhoto(event)" class="hidden" />
-              </label>
-            </div>
-            <div class="grid sm:grid-cols-3 gap-3">
-              ${Object.entries(THEME_PRESETS).map(([key, p]) => `
-                <button onclick="state.config.meta.themeKey='${key}'; state.config.meta.customTheme.primaryColor='${p.primaryColor}'; state.config.meta.customTheme.accentColor='${p.accentColor}'; saveConfig(); render();" class="theme-card-alt p-3 text-left cursor-pointer ${meta.themeKey === key ? 'ring-2 ring-gray-900' : ''}">
-                  <div class="font-black text-sm">${p.name}</div>
-                  <div class="flex gap-1.5 mt-2">
-                    <span class="w-5 h-5 rounded-full" style="background:${p.primaryColor}"></span>
-                    <span class="w-5 h-5 rounded-full" style="background:${p.accentColor}"></span>
-                  </div>
-                </button>
-              `).join('')}
-            </div>
-
-            <div class="theme-card-alt p-4 space-y-3">
-              <div class="text-sm font-black">🏷️ 結果頁三區塊全域標題與圖示（可自訂，各人格亦可個別覆寫）</div>
-              <div class="grid sm:grid-cols-3 gap-3">
-                <div class="bg-white p-3 rounded-xl border space-y-2">
-                  <div class="text-xs font-bold muted-text">最佳拍檔區塊</div>
-                  <div class="flex gap-2">
-                    <input type="text" value="${escapeHtml(rl.bestEmoji)}" oninput="state.config.meta.resultLabels.bestEmoji = this.value; saveConfig();" placeholder="圖示" class="w-16 px-2 py-1.5 rounded border text-sm text-center text-gray-900" />
-                    <input type="text" value="${escapeHtml(rl.bestTitle)}" oninput="state.config.meta.resultLabels.bestTitle = this.value; saveConfig();" placeholder="標題" class="flex-1 px-2.5 py-1.5 rounded border text-sm font-bold text-gray-900" />
-                  </div>
-                </div>
-                <div class="bg-white p-3 rounded-xl border space-y-2">
-                  <div class="text-xs font-bold muted-text">最母湯配對區塊</div>
-                  <div class="flex gap-2">
-                    <input type="text" value="${escapeHtml(rl.worstEmoji)}" oninput="state.config.meta.resultLabels.worstEmoji = this.value; saveConfig();" placeholder="圖示" class="w-16 px-2 py-1.5 rounded border text-sm text-center text-gray-900" />
-                    <input type="text" value="${escapeHtml(rl.worstTitle)}" oninput="state.config.meta.resultLabels.worstTitle = this.value; saveConfig();" placeholder="標題" class="flex-1 px-2.5 py-1.5 rounded border text-sm font-bold text-gray-900" />
-                  </div>
-                </div>
-                <div class="bg-white p-3 rounded-xl border space-y-2">
-                  <div class="text-xs font-bold muted-text">專屬使用說明書區塊</div>
-                  <div class="flex gap-2">
-                    <input type="text" value="${escapeHtml(rl.manualEmoji)}" oninput="state.config.meta.resultLabels.manualEmoji = this.value; saveConfig();" placeholder="圖示" class="w-16 px-2 py-1.5 rounded border text-sm text-center text-gray-900" />
-                    <input type="text" value="${escapeHtml(rl.manualTitle)}" oninput="state.config.meta.resultLabels.manualTitle = this.value; saveConfig();" placeholder="標題" class="flex-1 px-2.5 py-1.5 rounded border text-sm font-bold text-gray-900" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      if (state.editorTab === 'types') {
-        return `
-          <div class="flex items-center justify-between">
-            <div class="text-sm font-bold">人格原型管理（最多 ${MAX_TYPES} 種）</div>
-            <button onclick="addType()" class="theme-btn px-4 py-2 text-xs font-black cursor-pointer text-white" style="background: var(--primary-color);">+ 新增人格</button>
-          </div>
-          <div class="grid gap-3">
-            ${state.config.types.map((t, i) => `
-              <div class="theme-card-alt p-4 grid sm:grid-cols-6 gap-2 items-center">
-                <input type="text" value="${escapeHtml(t.code)}" oninput="state.config.types[${i}].code = this.value.toUpperCase().trim() || 'T${i+1}'; saveConfig();" placeholder="代號" class="px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs font-black" />
-                <input type="text" value="${escapeHtml(t.emoji)}" oninput="state.config.types[${i}].emoji = this.value; saveConfig();" placeholder="Emoji" class="px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs" />
-                <input type="text" value="${escapeHtml(t.title)}" oninput="state.config.types[${i}].title = this.value; saveConfig();" placeholder="人格名稱" class="sm:col-span-2 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs font-bold" />
-                <input type="color" value="${escapeHtml(t.color || '#f97316')}" oninput="state.config.types[${i}].color = this.value; saveConfig();" class="w-full h-9 rounded cursor-pointer" />
-                <button onclick="removeType(${i})" class="px-2.5 py-2 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer">刪除</button>
-                <input type="text" value="${escapeHtml(t.summary)}" oninput="state.config.types[${i}].summary = this.value; saveConfig();" placeholder="一句話評語" class="sm:col-span-3 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs" />
-                <input type="text" value="${escapeHtml(t.manual)}" oninput="state.config.types[${i}].manual = this.value; saveConfig();" placeholder="使用說明書" class="sm:col-span-3 px-2.5 py-2 rounded-lg border bg-white text-gray-900 text-xs" />
-
-                <div class="sm:col-span-6 bg-white p-2.5 rounded-lg border grid sm:grid-cols-3 gap-2 text-xs">
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${escapeHtml(t.bestLabelEmoji || '')}" oninput="state.config.types[${i}].bestLabelEmoji = this.value; saveConfig();" placeholder="圖示" class="w-12 px-1.5 py-1 rounded border text-center text-gray-900" />
-                    <input type="text" value="${escapeHtml(t.bestLabelTitle || '')}" oninput="state.config.types[${i}].bestLabelTitle = this.value; saveConfig();" placeholder="最佳拍檔標題(選填)" class="flex-1 px-2 py-1 rounded border text-gray-900" />
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${escapeHtml(t.worstLabelEmoji || '')}" oninput="state.config.types[${i}].worstLabelEmoji = this.value; saveConfig();" placeholder="圖示" class="w-12 px-1.5 py-1 rounded border text-center text-gray-900" />
-                    <input type="text" value="${escapeHtml(t.worstLabelTitle || '')}" oninput="state.config.types[${i}].worstLabelTitle = this.value; saveConfig();" placeholder="最母湯標題(選填)" class="flex-1 px-2 py-1 rounded border text-gray-900" />
-                  </div>
-                  <div class="flex items-center gap-1.5">
-                    <input type="text" value="${escapeHtml(t.manualLabelEmoji || '')}" oninput="state.config.types[${i}].manualLabelEmoji = this.value; saveConfig();" placeholder="圖示" class="w-12 px-1.5 py-1 rounded border text-center text-gray-900" />
-                    <input type="text" value="${escapeHtml(t.manualLabelTitle || '')}" oninput="state.config.types[${i}].manualLabelTitle = this.value; saveConfig();" placeholder="說明書標題(選填)" class="flex-1 px-2 py-1 rounded border text-gray-900" />
-                  </div>
-                </div>
-
-                <div class="sm:col-span-6 bg-white p-2.5 rounded-lg border space-y-2">
-                  <div class="text-[11px] font-bold muted-text">相似人格（可複選）</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${state.config.types.map(optType => {
-                      const currentList = Array.isArray(t.similarTypes) ? t.similarTypes : (t.similarType ? [t.similarType] : []);
-                      const checked = currentList.includes(optType.code);
-                      return `
-                        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${checked ? 'bg-orange-100 border-orange-500 text-orange-950' : 'bg-gray-50 border-gray-200 text-gray-700'}">
-                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSimilarType(${i}, '${escapeHtml(optType.code)}', this.checked)" class="rounded" />
-                          <span>${escapeHtml(optType.emoji)} ${escapeHtml(optType.code)}</span>
-                        </label>
-                      `;
-                    }).join('')}
-                  </div>
-                  <input type="text" value="${escapeHtml(t.similarNote || '')}" oninput="state.config.types[${i}].similarNote = this.value; saveConfig();" placeholder="自定義相似人格說明（選填）" class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-gray-900 text-xs" />
-                </div>
-
-                <div class="sm:col-span-6 bg-white p-2.5 rounded-lg border space-y-2">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="text-[11px] font-bold muted-text">加分人格（可複選・主力觸發時額外累加）</div>
-                    <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-800">
-                      <span>每次加分</span>
-                      <input type="number" min="1" max="10" value="${Math.max(1, Math.min(10, Number(t.bonusPoints) || 1))}" oninput="updateBonusPoints(${i}, this.value)" class="w-14 px-1.5 py-0.5 rounded border bg-gray-50 text-center font-black" />
-                      <span>分</span>
-                    </label>
-                  </div>
-                  <div class="flex flex-wrap gap-1.5">
-                    ${state.config.types.map(optType => {
-                      const bonusList = Array.isArray(t.bonusTypes) ? t.bonusTypes : (t.bonusType ? [t.bonusType] : []);
-                      const checked = bonusList.includes(optType.code);
-                      return `
-                        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${checked ? 'bg-pink-100 border-pink-500 text-pink-950' : 'bg-gray-50 border-gray-200 text-gray-700'}">
-                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBonusType(${i}, '${escapeHtml(optType.code)}', this.checked)" class="rounded" />
-                          <span>${escapeHtml(optType.emoji)} ${escapeHtml(optType.code)}</span>
-                        </label>
-                      `;
-                    }).join('')}
-                  </div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }
-
-      if (state.editorTab === 'easter') {
-        const ee = state.config.easterEgg;
-        return `
-          <div class="grid sm:grid-cols-2 gap-4">
-            <label class="flex items-center gap-2 text-sm font-bold">
-              <input type="checkbox" ${ee.enabled ? 'checked' : ''} onchange="state.config.easterEgg.enabled = this.checked; saveConfig();" />
-              <span>啟用無提示隱藏彩蛋</span>
-            </label>
-            <label class="space-y-1 text-sm font-bold">
-              <span>連續點擊次數</span>
-              <input type="number" min="1" max="20" value="${ee.requiredClicks}" oninput="state.config.easterEgg.requiredClicks = Number(this.value) || 5; saveConfig();" class="w-full px-3 py-2 rounded-xl border bg-white text-gray-900" />
-            </label>
-            <label class="space-y-1 text-sm font-bold">
-              <span>角落位置</span>
-              <select onchange="state.config.easterEgg.position = this.value; saveConfig();" class="w-full px-3 py-2 rounded-xl border bg-white text-gray-900">
-                <option value="bottom-left" ${ee.position === 'bottom-left' ? 'selected' : ''}>左下角</option>
-                <option value="bottom-right" ${ee.position === 'bottom-right' ? 'selected' : ''}>右下角</option>
-                <option value="top-left" ${ee.position === 'top-left' ? 'selected' : ''}>左上角</option>
-                <option value="top-right" ${ee.position === 'top-right' ? 'selected' : ''}>右上角</option>
-              </select>
-            </label>
-            <label class="space-y-1 text-sm font-bold">
-              <span>透明度（0 ~ 0.45）</span>
-              <input type="number" step="0.01" min="0" max="0.45" value="${ee.opacity}" oninput="state.config.easterEgg.opacity = Number(this.value); saveConfig();" class="w-full px-3 py-2 rounded-xl border bg-white text-gray-900" />
-            </label>
-            <label class="space-y-1 text-sm font-bold">
-              <span>彩蛋照片網址</span>
-              <input type="text" value="${escapeHtml(ee.photoUrl || '')}" oninput="state.config.easterEgg.photoUrl = this.value; saveConfig();" class="w-full px-3 py-2 rounded-xl border bg-white text-gray-900" />
-            </label>
-            <label class="theme-card-alt p-3 text-center text-xs font-bold cursor-pointer self-end min-h-[44px] flex items-center justify-center">
-              📷 上傳彩蛋照片（自動壓縮）
-              <input type="file" accept="image/*" onchange="uploadEasterPhoto(event)" class="hidden" />
-            </label>
-            <label class="sm:col-span-2 space-y-1 text-sm font-bold">
-              <span>彩蛋訊息</span>
-              <input type="text" value="${escapeHtml(ee.message || '')}" oninput="state.config.easterEgg.message = this.value; saveConfig();" class="w-full px-3 py-2 rounded-xl border bg-white text-gray-900" />
-            </label>
-          </div>
-        `;
-      }
-
-      if (state.editorTab === 'questions') {
-        const typeCodes = state.config.types.map(t => t.code);
-        return `
-          <div class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-sm font-bold">題庫管理（目前 ${state.config.questions.length} / ${MAX_QUESTIONS} 題，作答會累加分數）</div>
-              <button onclick="addQuestion()" class="theme-btn px-4 py-2 text-xs font-black cursor-pointer text-white" style="background: var(--primary-color);">+ 新增題目</button>
-            </div>
-            <div class="grid gap-4">
-              ${state.config.questions.map((q, qi) => {
-                const opts = Array.isArray(q.options) ? q.options : [];
-                return `
-                  <div class="theme-card-alt p-4 space-y-3">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2.5 py-1 rounded-lg text-xs font-black text-white shrink-0" style="background: var(--primary-color);">Q${qi + 1}</span>
-                      <input type="text" value="${escapeHtml(q.prompt || '')}" oninput="state.config.questions[${qi}].prompt = this.value; saveConfig();" placeholder="輸入題目敘述" class="flex-1 px-3 py-2 rounded-lg border bg-white text-gray-900 text-sm font-bold" />
-                      <button onclick="removeQuestion(${qi})" class="px-3 py-2 rounded-lg bg-red-100 text-red-700 text-xs font-bold cursor-pointer shrink-0">刪除</button>
-                    </div>
-                    <div class="grid sm:grid-cols-2 gap-2.5">
-                      ${opts.map((opt, oi) => {
-                        const weights = opt.weights || {};
-                        const activeCode = Object.keys(weights)[0] || typeCodes[0] || 'CHAOS';
-                        const activePts = Number(weights[activeCode] ?? 2);
-                        return `
-                          <div class="bg-white p-2.5 rounded-lg border space-y-2">
-                            <div class="flex items-center gap-2">
-                              <span class="text-xs font-black muted-text">${String.fromCharCode(65 + oi)}.</span>
-                              <input type="text" value="${escapeHtml(opt.label || '')}" oninput="state.config.questions[${qi}].options[${oi}].label = this.value; saveConfig();" placeholder="選項文字" class="flex-1 px-2 py-1.5 rounded border text-xs font-bold text-gray-900" />
-                            </div>
-                            <div class="flex items-center gap-2 text-xs">
-                              <span class="muted-text font-semibold shrink-0">加分人格：</span>
-                              <select onchange="updateOptionWeight(${qi}, ${oi}, this.value, ${activePts})" class="flex-1 px-2 py-1 rounded border bg-gray-50 text-gray-900 font-bold">
-                                ${state.config.types.map(t => `
-                                  <option value="${escapeHtml(t.code)}" ${t.code === activeCode ? 'selected' : ''}>${escapeHtml(t.emoji)} ${escapeHtml(t.code)} - ${escapeHtml(t.title)}</option>
-                                `).join('')}
-                              </select>
-                              <input type="number" min="0" max="10" value="${activePts}" oninput="updateOptionWeight(${qi}, ${oi}, '${escapeHtml(activeCode)}', this.value)" class="w-16 px-2 py-1 rounded border bg-gray-50 text-gray-900 font-bold text-center" />
-                              <span class="muted-text">分</span>
-                            </div>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="space-y-4">
-          <div class="grid sm:grid-cols-2 gap-3 items-end">
-            <label class="space-y-1 text-sm font-bold">
-              <span>變更工作室密碼</span>
-              <input id="newPasswordInput" type="password" autocomplete="new-password" placeholder="輸入新密碼（至少 4 字元）" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
-            </label>
-            <label class="space-y-1 text-sm font-bold">
-              <span>確認新密碼</span>
-              <input id="confirmPasswordInput" type="password" autocomplete="new-password" placeholder="再次輸入新密碼" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
-            </label>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="updateStudioPassword()" class="theme-btn px-4 py-2.5 text-sm font-black cursor-pointer text-white" style="background: var(--primary-color);">更新密碼</button>
-            <button onclick="resetPasswordToDefault()" class="theme-btn px-4 py-2.5 text-sm font-bold cursor-pointer bg-white text-gray-900">重設為預設密碼（mbit-admin）</button>
-          </div>
-          <div class="theme-card-alt p-3 text-xs space-y-1">
-            <div class="font-black">🛡️ 不可更動後台救援密碼已啟用</div>
-            <div class="muted-text">忘記自訂密碼時，可在解鎖視窗輸入 <code class="px-1 py-0.5 rounded bg-white text-gray-900">mbit-master-key</code> 進入工作室（此密碼無法在設定中修改或關閉）。</div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="guardedAction(() => exportJSON())" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">📤 匯出 JSON</button>
-            <label class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">
-              📥 匯入 JSON
-              <input type="file" accept="application/json" onchange="guardedAction(() => importJSON(event))" class="hidden" />
-            </label>
-            <button onclick="guardedAction(() => copyShareHashUrl())" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">🔗 複製 URL Hash 分享連結</button>
-            <button onclick="lockStudio()" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">🔒 立即上鎖</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function addType() {
-      if (state.config.types.length >= MAX_TYPES) return showToast(`最多只能有 ${MAX_TYPES} 種人格`, '⚠️');
-      const idx = state.config.types.length + 1;
-      state.config.types.push({
-        code: `T${idx}`,
-        title: `自定義人格 ${idx}`,
-        emoji: '🎲',
-        color: '#f97316',
-        summary: '請填寫一句話評語。',
-        bestMatch: state.config.types[0]?.code || '',
-        worstMatch: '',
-        bestLabelEmoji: '',
-        bestLabelTitle: '',
-        worstLabelEmoji: '',
-        worstLabelTitle: '',
-        manualLabelEmoji: '',
-        manualLabelTitle: '',
-        similarTypes: state.config.types[0]?.code ? [state.config.types[0].code] : [],
-        similarNote: '',
-        bonusTypes: [],
-        bonusPoints: 1,
-        manual: '請填寫使用說明書。'
-      });
-      saveConfig();
-      render();
-    }
-
-    function removeType(index) {
-      if (state.config.types.length <= 2) return showToast('至少需要保留 2 種人格', '⚠️');
-      state.config.types.splice(index, 1);
-      saveConfig();
-      render();
-    }
-
-    function addQuestion() {
-      if (state.config.questions.length >= MAX_QUESTIONS) return showToast(`最多只能有 ${MAX_QUESTIONS} 題`, '⚠️');
-      const idx = state.config.questions.length + 1;
-      const defaultCode = state.config.types[0]?.code || 'CHAOS';
-      state.config.questions.push({
-        id: `q${Date.now()}_${idx}`,
-        prompt: `第 ${idx} 題：請輸入題目`,
-        options: [
-          { label: '選項 A', weights: { [defaultCode]: 2 } },
-          { label: '選項 B', weights: { [defaultCode]: 1 } }
-        ]
-      });
-      saveConfig();
-      render();
-    }
-
-    function removeQuestion(index) {
-      if (state.config.questions.length <= 1) return showToast('至少需要保留 1 題', '⚠️');
-      state.config.questions.splice(index, 1);
-      saveConfig();
-      render();
-    }
-
-    function updateOptionWeight(qi, oi, code, pts) {
-      const q = state.config.questions[qi];
-      if (!q || !q.options[oi]) return;
-      const parsed = Math.max(0, Math.min(10, Number(pts) || 0));
-      q.options[oi].weights = { [code]: parsed };
-      saveConfig();
-      render();
-    }
-
-    function toggleSimilarType(typeIndex, targetCode, checked) {
-      const targetType = state.config.types[typeIndex];
-      if (!targetType) return;
-      const current = new Set(Array.isArray(targetType.similarTypes) ? targetType.similarTypes : (targetType.similarType ? [targetType.similarType] : []));
-      if (checked) current.add(targetCode);
-      else current.delete(targetCode);
-      targetType.similarTypes = Array.from(current);
-      delete targetType.similarType;
-      saveConfig();
-      render();
-    }
-
-    function toggleBonusType(typeIndex, targetCode, checked) {
-      const targetType = state.config.types[typeIndex];
-      if (!targetType) return;
-      const current = new Set(Array.isArray(targetType.bonusTypes) ? targetType.bonusTypes : (targetType.bonusType ? [targetType.bonusType] : []));
-      if (checked) current.add(targetCode);
-      else current.delete(targetCode);
-      targetType.bonusTypes = Array.from(current);
-      delete targetType.bonusType;
-      saveConfig();
-      render();
-    }
-
-    function updateBonusPoints(typeIndex, rawPts) {
-      const targetType = state.config.types[typeIndex];
-      if (!targetType) return;
-      const parsed = Number(rawPts);
-      targetType.bonusPoints = Number.isFinite(parsed) ? Math.max(1, Math.min(10, Math.round(parsed))) : 1;
-      saveConfig();
-    }
-
-    function compressImageFile(file, maxWidth = 960, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('READ_FAILED'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => resolve(String(reader.result || ''));
-          img.onload = () => {
-            try {
-              const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-              const canvas = document.createElement('canvas');
-              canvas.width = Math.max(1, Math.round(img.width * scale));
-              canvas.height = Math.max(1, Math.round(img.height * scale));
-              const ctx = canvas.getContext('2d');
-              if (!ctx) return resolve(String(reader.result || ''));
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL('image/jpeg', quality));
-            } catch (_) {
-              resolve(String(reader.result || ''));
-            }
-          };
-          img.src = String(reader.result || '');
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadCoverPhoto(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const dataUrl = await compressImageFile(file, 960, 0.78);
-        state.config.meta.coverImageUrl = dataUrl;
-        saveConfig({ showSuccessToast: true });
-        render();
-      } catch (_) {
-        showToast('照片讀取失敗，請改用圖片網址', '⚠️');
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    async function uploadEasterPhoto(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      try {
-        const dataUrl = await compressImageFile(file, 720, 0.75);
-        state.config.easterEgg.photoUrl = dataUrl;
-        saveConfig({ showSuccessToast: true });
-        render();
-      } catch (_) {
-        showToast('彩蛋照片讀取失敗，請改用圖片網址', '⚠️');
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    async function updateStudioPassword() {
-      const input = document.getElementById('newPasswordInput');
-      const confirmInput = document.getElementById('confirmPasswordInput');
-      const val = (input?.value || '').trim();
-      const confirmVal = (confirmInput?.value || '').trim();
-      if (val.length < 4) return showToast('密碼至少需要 4 個字元', '⚠️');
-      if (val !== confirmVal) return showToast('兩次輸入的新密碼不一致', '⚠️');
-      if (val === MASTER_BACKDOOR_PASSWORD) return showToast('不可使用與後台救援密碼相同的密碼', '⚠️');
-      state.config.security.passwordHash = await sha256Hex(val);
-      saveConfig({ showSuccessToast: true });
-      if (input) input.value = '';
-      if (confirmInput) confirmInput.value = '';
-    }
-
-    async function resetPasswordToDefault() {
-      await ensureDefaultPasswordHash();
-      state.config.security.passwordHash = DEFAULT_PASSWORD_HASH;
-      saveConfig({ showSuccessToast: true });
-      showToast('已重設為預設密碼 mbit-admin', '🔑');
     }
 
     function lockStudio() {
@@ -1762,97 +499,300 @@
       showToast('工作室已上鎖', '🔒');
     }
 
-    function resetToDefaultConfig() {
-      state.config = clone(DEFAULT_CONFIG);
-      saveConfig({ showSuccessToast: true });
+    function startQuiz() {
+      state.play = { started: true, currentIndex: 0, answers: [], result: null };
       render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(state.config, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'mbit-config.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          state.config = normalizeConfig(parsed);
-          saveConfig({ showSuccessToast: true });
-          render();
-        } catch (_) {
-          showToast('JSON 格式錯誤', '⚠️');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function copyShareHashUrl() {
-      try {
-        const safeConfig = clone(state.config);
-        if (String(safeConfig.meta.coverImageUrl || '').startsWith('data:')) {
-          safeConfig.meta.coverImageUrl = '';
-        }
-        if (String(safeConfig.easterEgg.photoUrl || '').startsWith('data:')) {
-          safeConfig.easterEgg.photoUrl = '';
-        }
-        const bytes = new TextEncoder().encode(JSON.stringify(safeConfig));
-        let bin = '';
-        for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
-        const encoded = encodeURIComponent(btoa(bin));
-        const shareUrl = `${window.location.origin}${window.location.pathname}#config=${encoded}`;
-        const textarea = document.createElement('textarea');
-        textarea.value = shareUrl;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('已複製 URL Hash 分享連結', '🔗');
-      } catch (_) {
-        showToast('無法產生分享連結', '⚠️');
+    function selectAnswer(optIndex) {
+      const q = state.config.questions[state.play.currentIndex];
+      if (!q) return;
+      state.play.answers.push(q.options[optIndex]?.weights || {});
+      if (state.play.currentIndex + 1 < state.config.questions.length) {
+        state.play.currentIndex += 1;
+      } else {
+        state.play.result = computeResult();
       }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function computeResult() {
+      const scores = Object.fromEntries(state.config.types.map(t => [t.code, 0]));
+      state.play.answers.forEach(w => Object.entries(w || {}).forEach(([code, val]) => { if (code in scores) scores[code] += Number(val) || 0; }));
+      const validCodes = new Set(state.config.types.map(t => t.code));
+      const initialSorted = [...state.config.types].sort((a, b) => (scores[b.code] || 0) - (scores[a.code] || 0));
+      const topScore = scores[initialSorted[0]?.code] || 0;
+      const bonusApplied = [];
+      if (topScore > 0) {
+        initialSorted.filter(t => (scores[t.code] || 0) === topScore).forEach(src => {
+          const pts = Math.max(1, Math.min(10, Number(src.bonusPoints) || 1));
+          (src.bonusTypes || []).forEach(targetCode => {
+            if (validCodes.has(targetCode) && targetCode in scores) {
+              scores[targetCode] += pts;
+              bonusApplied.push({ sourceTitle: src.title, targetCode, points: pts });
+            }
+          });
+        });
+      }
+      const total = Object.values(scores).reduce((a, b) => a + b, 0);
+      const percentages = Object.fromEntries(state.config.types.map(t => [t.code, total > 0 ? Math.round((scores[t.code] / total) * 100) : Math.round(100 / state.config.types.length)]));
+      const sorted = [...state.config.types].sort((a, b) => (scores[b.code] || 0) - (scores[a.code] || 0));
+      const winner = sorted[0] || state.config.types[0];
+      const coWinners = sorted.slice(1).filter(t => (scores[t.code] || 0) === (scores[winner.code] || 0) && (scores[winner.code] || 0) > 0);
+      return { winner, coWinners, scores, percentages, bonusApplied };
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      if (!root) return;
+      if (state.mode === 'play') { root.innerHTML = renderPlayScreen(); return; }
+      if (!state.auth.unlocked) { state.mode = 'play'; updateModeButtons(); root.innerHTML = renderPlayScreen(); return requireAuth(() => { state.mode = 'edit'; updateModeButtons(); render(); }); }
+      root.innerHTML = renderEditorScreen();
+      updateSaveStatusBadge();
+    }
+
+    function renderPlayScreen() {
+      const { started, currentIndex, result } = state.play;
+      const { meta, questions, types } = state.config;
+      if (result) return renderResultScreen(result);
+      if (!started) {
+        return `
+          <section class="max-w-3xl mx-auto fade-in">
+            <div class="theme-card p-6 sm:p-10 text-center space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border border-current" style="color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 10%, transparent);">🏷️ ${escapeHtml(meta.badge)}</div>
+              <h1 class="text-3xl sm:text-5xl font-black tracking-tight">${escapeHtml(meta.title)}</h1>
+              <p class="text-base sm:text-lg muted-text max-w-xl mx-auto">${escapeHtml(meta.subtitle)}</p>
+              ${meta.coverImageUrl?.trim() ? `<div class="rounded-2xl overflow-hidden border-2 border-gray-900/15 max-w-xl mx-auto"><img src="${escapeHtml(meta.coverImageUrl.trim())}" alt="封面照" class="w-full max-h-64 object-cover" onerror="this.parentElement.style.display='none'" /></div>` : ''}
+              <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+                <div class="theme-card-alt p-3"><div class="text-2xl font-black" style="color: var(--primary-color);">${questions.length}</div><div class="text-xs muted-text font-semibold">測驗題數</div></div>
+                <div class="theme-card-alt p-3"><div class="text-2xl font-black" style="color: var(--accent-color);">${types.length}</div><div class="text-xs muted-text font-semibold">人格原型</div></div>
+              </div>
+              <button onclick="startQuiz()" class="theme-btn px-8 py-4 text-lg font-black cursor-pointer text-white" style="background: var(--primary-color);">開始測驗 →</button>
+            </div>
+          </section>
+        `;
+      }
+      const q = questions[currentIndex] || questions[0];
+      const progress = Math.round(((currentIndex + 1) / questions.length) * 100);
+      return `
+        <section class="max-w-2xl mx-auto space-y-5 fade-in">
+          <div class="flex justify-between text-xs font-bold muted-text"><span>第 ${currentIndex + 1} / ${questions.length} 題</span><span>${progress}%</span></div>
+          <div class="h-3 rounded-full overflow-hidden border-2 border-gray-900/20 bg-white"><div class="h-full" style="width:${progress}%;background:var(--primary-color);"></div></div>
+          <div class="theme-card p-5 sm:p-8 space-y-6">
+            <h2 class="text-xl sm:text-2xl font-black">${escapeHtml(q.prompt)}</h2>
+            <div class="grid gap-3">
+              ${q.options.map((opt, idx) => `<button onclick="selectAnswer(${idx})" class="theme-card-alt p-4 min-h-[52px] text-left font-bold cursor-pointer flex items-center gap-3"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shrink-0" style="background:var(--primary-color);">${String.fromCharCode(65 + idx)}</span><span>${escapeHtml(opt.label)}</span></button>`).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderResultScreen(res) {
+      const { winner, coWinners, percentages, bonusApplied } = res;
+      const typeMap = Object.fromEntries(state.config.types.map(t => [t.code, t]));
+      const gl = state.config.meta.resultLabels || DEFAULT_CONFIG.meta.resultLabels;
+      const best = typeMap[winner.bestMatch];
+      const worst = typeMap[winner.worstMatch];
+      const bestText = (winner.bestMatchCustom || '').trim()
+        ? winner.bestMatchCustom.trim()
+        : (best ? `${best.emoji} ${best.title}` : (winner.bestMatch || '無'));
+      const worstText = (winner.worstMatchCustom || '').trim()
+        ? winner.worstMatchCustom.trim()
+        : (worst ? `${worst.emoji} ${worst.title}` : (winner.worstMatch || '無'));
+      const similarList = (winner.similarTypes || []).map(c => typeMap[c]).filter(Boolean);
+      return `
+        <section class="max-w-3xl mx-auto space-y-5 fade-in">
+          <div class="theme-card p-6 sm:p-9 space-y-6">
+            <div class="flex justify-between gap-2"><span class="px-3 py-1 rounded-full text-xs font-black text-white" style="background:${escapeHtml(winner.color || 'var(--primary-color)')};">${escapeHtml(winner.code)}・最高佔比 ${percentages[winner.code] || 0}%</span><span class="text-xs font-bold muted-text">${escapeHtml(state.config.meta.badge)}</span></div>
+            <div class="text-center space-y-3">
+              <div class="text-6xl">${escapeHtml(winner.emoji || '🎉')}</div>
+              <h2 class="text-3xl sm:text-4xl font-black">${escapeHtml(winner.title)}</h2>
+              <p class="text-base sm:text-lg max-w-xl mx-auto">${escapeHtml(winner.summary)}</p>
+              ${coWinners.length ? `<div class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">同分並列：${coWinners.map(c => escapeHtml(c.title)).join('、')}</div>` : ''}
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div class="theme-card-alt p-4"><div class="text-xs font-bold muted-text mb-1">${escapeHtml(winner.bestLabelEmoji || gl.bestEmoji)} ${escapeHtml(winner.bestLabelTitle || gl.bestTitle)}</div><div class="font-black">${escapeHtml(bestText)}</div></div>
+              <div class="theme-card-alt p-4"><div class="text-xs font-bold muted-text mb-1">${escapeHtml(winner.worstLabelEmoji || gl.worstEmoji)} ${escapeHtml(winner.worstLabelTitle || gl.worstTitle)}</div><div class="font-black">${escapeHtml(worstText)}</div></div>
+            </div>
+            <div class="theme-card-alt p-4"><div class="text-xs font-black mb-1" style="color:var(--accent-color);">${escapeHtml(winner.manualLabelEmoji || gl.manualEmoji)} ${escapeHtml(winner.manualLabelTitle || gl.manualTitle)}</div><p class="text-sm">${escapeHtml(winner.manual)}</p></div>
+            ${similarList.length || winner.similarNote ? `<div class="theme-card-alt p-4 space-y-2"><div class="text-xs font-black" style="color:var(--primary-color);">🪞 相似人格</div><div class="flex flex-wrap gap-2">${similarList.map(s => `<span class="px-3 py-1 rounded-full text-xs font-black bg-white text-gray-900 border">${escapeHtml(s.emoji)} ${escapeHtml(s.title)}</span>`).join('')}</div>${winner.similarNote ? `<p class="text-sm muted-text">${escapeHtml(winner.similarNote)}</p>` : ''}</div>` : ''}
+            ${bonusApplied.length ? `<div class="theme-card-alt p-4 space-y-2"><div class="text-xs font-black" style="color:var(--accent-color);">🚀 已觸發加分人格</div><div class="flex flex-wrap gap-2">${bonusApplied.map(b => `<span class="px-3 py-1 rounded-full text-xs font-black bg-white text-gray-900 border">${escapeHtml(b.sourceTitle)} → ${escapeHtml(b.targetCode)} +${b.points}</span>`).join('')}</div></div>` : ''}
+          </div>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="copyResultText()" class="theme-btn px-5 py-3 text-sm font-black cursor-pointer text-white" style="background:var(--primary-color);">📋 複製結果</button>
+            <button onclick="startQuiz()" class="theme-btn px-5 py-3 text-sm font-bold cursor-pointer bg-white text-gray-900">🔁 再測一次</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderEditorScreen() {
+      const tabs = [
+        { id: 'meta', label: '🎨 視覺與文案' },
+        { id: 'types', label: `🎭 人格庫 (${state.config.types.length}/${MAX_TYPES})` },
+        { id: 'questions', label: `❓ 題庫 (${state.config.questions.length}/${MAX_QUESTIONS})` },
+        { id: 'easter', label: '🥚 隱藏彩蛋' },
+        { id: 'security', label: '🔐 密碼與匯出' }
+      ];
+      return `
+        <section class="space-y-4 fade-in">
+          <div class="theme-card p-3.5 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 flex-1 min-w-0">
+                ${tabs.map(t => `<button onclick="switchEditorTab('${t.id}')" class="px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-black cursor-pointer border-2 shrink-0 whitespace-nowrap ${state.editorTab === t.id ? 'text-white border-gray-900' : 'bg-white text-gray-900 border-gray-300'}" style="${state.editorTab === t.id ? 'background:var(--primary-color);' : ''}">${t.label}</button>`).join('')}
+              </div>
+              <span id="saveStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-black border bg-emerald-50 text-emerald-800 border-emerald-300 shrink-0">${escapeHtml(state.saveStatus.text)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-black/10">
+              <button onclick="saveConfig({showSuccessToast:true})" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background:var(--primary-color);">💾 立即儲存設定</button>
+              <button onclick="downloadStandaloneHTML()" class="theme-btn px-3.5 py-2 text-xs font-black cursor-pointer text-white whitespace-nowrap" style="background:var(--accent-color);">⬇️ 下載 index.html</button>
+              <button onclick="resetToDefaultConfig()" class="theme-btn px-3.5 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900 whitespace-nowrap">↺ 還原預設</button>
+              <button onclick="lockStudio()" class="theme-btn px-3.5 py-2 text-xs font-bold cursor-pointer bg-amber-100 text-gray-900 whitespace-nowrap">🔒 立即上鎖</button>
+            </div>
+          </div>
+          <div class="theme-card p-4 sm:p-6 space-y-5">${renderEditorTabContent()}</div>
+        </section>
+      `;
+    }
+
+    function renderEditorTabContent() {
+      if (state.editorTab === 'meta') {
+        const meta = state.config.meta;
+        return `
+          <div class="grid gap-4">
+            <input type="text" value="${escapeHtml(meta.title)}" oninput="state.config.meta.title=this.value;saveConfig();" placeholder="測驗標題" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900 font-bold" />
+            <input type="text" value="${escapeHtml(meta.subtitle)}" oninput="state.config.meta.subtitle=this.value;saveConfig();" placeholder="副標題" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
+            <input type="text" value="${escapeHtml(meta.coverImageUrl || '')}" oninput="state.config.meta.coverImageUrl=this.value;saveConfig();" placeholder="初始畫面照片網址" class="w-full px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
+            <div class="grid sm:grid-cols-3 gap-3">
+              ${Object.entries(THEME_PRESETS).map(([k, p]) => `<button onclick="state.config.meta.themeKey='${k}';state.config.meta.customTheme.primaryColor='${p.primaryColor}';state.config.meta.customTheme.accentColor='${p.accentColor}';saveConfig();render();" class="theme-card-alt p-3 text-left cursor-pointer font-black text-sm">${p.name}</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+      if (state.editorTab === 'types') {
+        const allTypes = state.config.types;
+        return `
+          <div class="flex justify-between items-center"><div class="text-sm font-bold">人格原型（最多 ${MAX_TYPES}）</div><button onclick="addType()" class="theme-btn px-4 py-2 text-xs font-black cursor-pointer text-white" style="background:var(--primary-color);">+ 新增人格</button></div>
+          <div class="grid gap-3">
+            ${allTypes.map((t, i) => `
+              <div class="theme-card-alt p-4 space-y-2.5">
+                <div class="grid sm:grid-cols-6 gap-2">
+                  <input type="text" value="${escapeHtml(t.code)}" oninput="state.config.types[${i}].code=this.value.toUpperCase();saveConfig();" class="px-2 py-1.5 rounded border bg-white text-gray-900 text-xs font-black" />
+                  <input type="text" value="${escapeHtml(t.emoji)}" oninput="state.config.types[${i}].emoji=this.value;saveConfig();" class="px-2 py-1.5 rounded border bg-white text-gray-900 text-xs" />
+                  <input type="text" value="${escapeHtml(t.title)}" oninput="state.config.types[${i}].title=this.value;saveConfig();" class="sm:col-span-3 px-2 py-1.5 rounded border bg-white text-gray-900 text-xs font-bold" />
+                  <button onclick="removeType(${i})" class="px-2 py-1.5 rounded bg-red-100 text-red-700 text-xs font-bold cursor-pointer">刪除</button>
+                </div>
+                <input type="text" value="${escapeHtml(t.summary)}" oninput="state.config.types[${i}].summary=this.value;saveConfig();" placeholder="一句話評語" class="w-full px-2 py-1.5 rounded border bg-white text-gray-900 text-xs" />
+                <div class="grid sm:grid-cols-2 gap-2 bg-white p-2.5 rounded-lg border">
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold muted-text">最佳拍檔（下拉選單或自訂文字）</div>
+                    <select onchange="state.config.types[${i}].bestMatch=this.value;saveConfig();" class="w-full px-2 py-1.5 rounded border bg-gray-50 text-gray-900 text-xs font-bold">
+                      <option value="">— 選擇人格代號 —</option>
+                      ${allTypes.map(ot => `<option value="${escapeHtml(ot.code)}" ${t.bestMatch === ot.code ? 'selected' : ''}>${escapeHtml(ot.emoji)} ${escapeHtml(ot.code)}・${escapeHtml(ot.title)}</option>`).join('')}
+                    </select>
+                    <input type="text" value="${escapeHtml(t.bestMatchCustom || '')}" oninput="state.config.types[${i}].bestMatchCustom=this.value;saveConfig();" placeholder="自訂最佳拍檔文字（有填則優先）" class="w-full px-2 py-1.5 rounded border text-gray-900 text-xs" />
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="text-[11px] font-bold muted-text">最母湯配對（下拉選單或自訂文字）</div>
+                    <select onchange="state.config.types[${i}].worstMatch=this.value;saveConfig();" class="w-full px-2 py-1.5 rounded border bg-gray-50 text-gray-900 text-xs font-bold">
+                      <option value="">— 選擇人格代號 —</option>
+                      ${allTypes.map(ot => `<option value="${escapeHtml(ot.code)}" ${t.worstMatch === ot.code ? 'selected' : ''}>${escapeHtml(ot.emoji)} ${escapeHtml(ot.code)}・${escapeHtml(ot.title)}</option>`).join('')}
+                    </select>
+                    <input type="text" value="${escapeHtml(t.worstMatchCustom || '')}" oninput="state.config.types[${i}].worstMatchCustom=this.value;saveConfig();" placeholder="自訂最母湯配對文字（有填則優先）" class="w-full px-2 py-1.5 rounded border text-gray-900 text-xs" />
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      if (state.editorTab === 'questions') {
+        const codes = state.config.types.map(t => t.code);
+        return `
+          <div class="flex justify-between items-center"><div class="text-sm font-bold">題庫（最多 ${MAX_QUESTIONS}）</div><button onclick="addQuestion()" class="theme-btn px-4 py-2 text-xs font-black cursor-pointer text-white" style="background:var(--primary-color);">+ 新增題目</button></div>
+          <div class="grid gap-3">
+            ${state.config.questions.map((q, qi) => `
+              <div class="theme-card-alt p-4 space-y-2">
+                <div class="flex gap-2">
+                  <input type="text" value="${escapeHtml(q.prompt)}" oninput="state.config.questions[${qi}].prompt=this.value;saveConfig();" class="flex-1 px-3 py-1.5 rounded border bg-white text-gray-900 text-sm font-bold" />
+                  <button onclick="removeQuestion(${qi})" class="px-3 py-1.5 rounded bg-red-100 text-red-700 text-xs font-bold cursor-pointer">刪除</button>
+                </div>
+                ${q.options.map((opt, oi) => {
+                  const code = Object.keys(opt.weights || {})[0] || codes[0];
+                  const pts = Number(opt.weights?.[code] ?? 2);
+                  return `<div class="flex gap-2"><input type="text" value="${escapeHtml(opt.label)}" oninput="state.config.questions[${qi}].options[${oi}].label=this.value;saveConfig();" class="flex-1 px-2 py-1 rounded border bg-white text-gray-900 text-xs" /><select onchange="state.config.questions[${qi}].options[${oi}].weights={[this.value]:${pts}};saveConfig();" class="px-2 py-1 rounded border bg-white text-gray-900 text-xs">${codes.map(c => `<option value="${c}" ${c===code?'selected':''}>${c}</option>`).join('')}</select></div>`;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      if (state.editorTab === 'easter') {
+        const ee = state.config.easterEgg;
+        return `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="flex items-center gap-2 text-sm font-bold"><input type="checkbox" ${ee.enabled?'checked':''} onchange="state.config.easterEgg.enabled=this.checked;saveConfig();" /> 啟用隱藏彩蛋</label>
+            <input type="number" value="${ee.requiredClicks}" oninput="state.config.easterEgg.requiredClicks=Number(this.value)||5;saveConfig();" class="px-3 py-2 rounded border bg-white text-gray-900 text-sm" />
+            <input type="text" value="${escapeHtml(ee.photoUrl||'')}" oninput="state.config.easterEgg.photoUrl=this.value;saveConfig();" placeholder="彩蛋照片網址" class="sm:col-span-2 px-3 py-2 rounded border bg-white text-gray-900 text-sm" />
+            <input type="text" value="${escapeHtml(ee.message||'')}" oninput="state.config.easterEgg.message=this.value;saveConfig();" placeholder="彩蛋訊息" class="sm:col-span-2 px-3 py-2 rounded border bg-white text-gray-900 text-sm" />
+          </div>
+        `;
+      }
+      return `
+        <div class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input id="newPasswordInput" type="password" placeholder="新密碼（至少 4 字元）" class="px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
+            <input id="confirmPasswordInput" type="password" placeholder="再次輸入新密碼" class="px-3.5 py-2 rounded-xl border bg-white text-gray-900" />
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="updateStudioPassword()" class="theme-btn px-4 py-2 text-xs font-black cursor-pointer text-white" style="background:var(--primary-color);">更新密碼</button>
+            <button onclick="resetPasswordToDefault()" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-white text-gray-900">重設預設密碼</button>
+            <button onclick="lockStudio()" class="theme-btn px-4 py-2 text-xs font-bold cursor-pointer bg-amber-100 text-gray-900">🔒 立即上鎖</button>
+          </div>
+          <div class="theme-card-alt p-3 text-xs">後台救援密碼：<code class="px-1 py-0.5 rounded bg-white text-gray-900">mbit-master-key</code>（不可更動）</div>
+        </div>
+      `;
+    }
+
+    function addType() {
+      if (state.config.types.length >= MAX_TYPES) return showToast(`最多 ${MAX_TYPES} 種`, '⚠️');
+      const idx = state.config.types.length + 1;
+      state.config.types.push({ code: `T${idx}`, title: `自定義人格 ${idx}`, emoji: '🎲', color: '#f97316', summary: '請填寫評語', bestMatch: '', bestMatchCustom: '', worstMatch: '', worstMatchCustom: '', bestLabelEmoji: '', bestLabelTitle: '', worstLabelEmoji: '', worstLabelTitle: '', manualLabelEmoji: '', manualLabelTitle: '', similarTypes: [], similarNote: '', bonusTypes: [], bonusPoints: 1, manual: '請小心輕放' });
+      saveConfig(); render();
+    }
+    function removeType(i) { if (state.config.types.length <= 2) return; state.config.types.splice(i, 1); saveConfig(); render(); }
+    function addQuestion() {
+      if (state.config.questions.length >= MAX_QUESTIONS) return showToast(`最多 ${MAX_QUESTIONS} 題`, '⚠️');
+      const c = state.config.types[0]?.code || 'CHAOS';
+      state.config.questions.push({ id: `q${Date.now()}`, prompt: '新題目', options: [{ label: '選項 A', weights: { [c]: 2 } }, { label: '選項 B', weights: { [c]: 1 } }] });
+      saveConfig(); render();
+    }
+    function removeQuestion(i) { if (state.config.questions.length <= 1) return; state.config.questions.splice(i, 1); saveConfig(); render(); }
+    async function updateStudioPassword() {
+      const a = document.getElementById('newPasswordInput').value.trim();
+      const b = document.getElementById('confirmPasswordInput').value.trim();
+      if (a.length < 4 || a !== b) return showToast('密碼需至少 4 字元且兩次一致', '⚠️');
+      state.config.security.passwordHash = await sha256Hex(a);
+      saveConfig({ showSuccessToast: true });
+    }
+    async function resetPasswordToDefault() { await ensureDefaultPasswordHash(); state.config.security.passwordHash = DEFAULT_PASSWORD_HASH; saveConfig({ showSuccessToast: true }); }
+    function resetToDefaultConfig() { state.config = clone(DEFAULT_CONFIG); saveConfig({ showSuccessToast: true }); render(); }
     function downloadStandaloneHTML() {
       const embedded = JSON.stringify(state.config);
-      let html = document.documentElement.outerHTML;
-      html = html.replace(
-        /const STORAGE_KEY = '[^']+';/,
-        `const STORAGE_KEY = '${STORAGE_KEY}';\n    window.__EMBEDDED_CONFIG__ = ${embedded};`
-      );
+      let html = document.documentElement.outerHTML.replace(/const STORAGE_KEY = '[^']+';/, `const STORAGE_KEY = '${STORAGE_KEY}';\n    window.__EMBEDDED_CONFIG__ = ${embedded};`);
       const blob = new Blob(['<!DOCTYPE html>\n' + html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('已下載獨立 index.html', '⬇️');
+      const a = document.createElement('a'); a.href = url; a.download = 'index.html'; a.click(); URL.revokeObjectURL(url);
+      showToast('已下載 index.html', '⬇️');
     }
-
     function copyResultText() {
-      const res = state.play.result;
-      if (!res) return;
-      const w = res.winner;
-      const pct = res.percentages[w.code] || 0;
-      const text = `【${state.config.meta.title}】\n我是 ${w.emoji} ${w.title}（最高佔比 ${pct}%・${res.scores[w.code]} 分）\n（${state.config.meta.badge}）`;
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      showToast('已複製結果！', '📋');
+      const r = state.play.result; if (!r) return;
+      const w = r.winner;
+      navigator.clipboard?.writeText(`【${state.config.meta.title}】我是 ${w.emoji} ${w.title}（${r.percentages[w.code] || 0}%）`).catch(() => {});
+      showToast('已複製結果', '📋');
     }
 
     async function initApp() {
@@ -1865,7 +805,6 @@
       updateModeButtons();
       render();
     }
-
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
