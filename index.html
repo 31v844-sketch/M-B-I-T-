@@ -261,12 +261,12 @@
         message: '你居然在沒有任何提示的情況下摸到這個角落了。這份測驗沒有醫學根據，但你觀察力很高。'
       },
       types: [
-        { code: 'CHAOS', title: '群組已讀亂回王', emoji: '🌀', color: '#f97316', summary: '什麼都說好，但約那天永遠在加班或睡過頭。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarTypes: ['OVER', 'VIBE'], similarNote: '同樣容易把簡單的事演成連續劇。', manual: '請在活動前 48 小時用占卜確認其是否真的出門。' },
-        { code: 'GOBLIN', title: '深夜冰箱巡邏員', emoji: '🧀', color: '#10b981', summary: '白天像正常人，晚上只靠起司與冷氣續命。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarTypes: ['MENU'], similarNote: '對食物有超乎常人的執著與敏銳度。', manual: '晚上十點後請勿期待秒回訊息。' },
-        { code: 'OVER', title: '腦內小劇場導演', emoji: '🎬', color: '#8b5cf6', summary: '對方回「嗯」，你已經寫完三季分手劇本。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarTypes: ['CHAOS'], similarNote: '情緒起伏快，常常先腦補再行動。', manual: '看到已讀不回請先去喝水，不要直接開拍。' },
-        { code: 'MENU', title: '菜單掃描儀', emoji: '🧾', color: '#eab308', summary: '進餐廳三秒算出 CP 值，點餐絕不踩雷。', bestMatch: 'GOBLIN', worstMatch: 'OVER', similarTypes: ['LOGIC'], similarNote: '都習慣先算清楚再做決定。', manual: '吃飯時請坐其旁邊，負責付錢就好。' },
-        { code: 'LOGIC', title: '感情除錯工程師', emoji: '🛠️', color: '#0ea5e9', summary: '朋友哭訴時，第一句先問當初為什麼答應。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarTypes: ['MENU'], similarNote: '偏理性派，不太吃情緒勒索那一套。', manual: '需要拍拍時請先提醒其關掉終端機。' },
-        { code: 'VIBE', title: '情緒價值批發商', emoji: '✨', color: '#ec4899', summary: '就算全場翻車，也能用一句沒事啦好酷圓過去。', bestMatch: 'CHAOS', worstMatch: 'GOBLIN', similarTypes: ['CHAOS'], similarNote: '都能在混亂現場穩住氣氛。', manual: '聚會必備吉祥物，請定期投餵點心。' }
+        { code: 'CHAOS', title: '群組已讀亂回王', emoji: '🌀', color: '#f97316', summary: '什麼都說好，但約那天永遠在加班或睡過頭。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarTypes: ['OVER', 'VIBE'], similarNote: '同樣容易把簡單的事演成連續劇。', bonusTypes: ['VIBE'], bonusPoints: 2, manual: '請在活動前 48 小時用占卜確認其是否真的出門。' },
+        { code: 'GOBLIN', title: '深夜冰箱巡邏員', emoji: '🧀', color: '#10b981', summary: '白天像正常人，晚上只靠起司與冷氣續命。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarTypes: ['MENU'], similarNote: '對食物有超乎常人的執著與敏銳度。', bonusTypes: ['MENU'], bonusPoints: 1, manual: '晚上十點後請勿期待秒回訊息。' },
+        { code: 'OVER', title: '腦內小劇場導演', emoji: '🎬', color: '#8b5cf6', summary: '對方回「嗯」，你已經寫完三季分手劇本。', bestMatch: 'VIBE', worstMatch: 'LOGIC', similarTypes: ['CHAOS'], similarNote: '情緒起伏快，常常先腦補再行動。', bonusTypes: ['CHAOS'], bonusPoints: 1, manual: '看到已讀不回請先去喝水，不要直接開拍。' },
+        { code: 'MENU', title: '菜單掃描儀', emoji: '🧾', color: '#eab308', summary: '進餐廳三秒算出 CP 值，點餐絕不踩雷。', bestMatch: 'GOBLIN', worstMatch: 'OVER', similarTypes: ['LOGIC'], similarNote: '都習慣先算清楚再做決定。', bonusTypes: ['LOGIC'], bonusPoints: 2, manual: '吃飯時請坐其旁邊，負責付錢就好。' },
+        { code: 'LOGIC', title: '感情除錯工程師', emoji: '🛠️', color: '#0ea5e9', summary: '朋友哭訴時，第一句先問當初為什麼答應。', bestMatch: 'MENU', worstMatch: 'CHAOS', similarTypes: ['MENU'], similarNote: '偏理性派，不太吃情緒勒索那一套。', bonusTypes: ['MENU'], bonusPoints: 1, manual: '需要拍拍時請先提醒其關掉終端機。' },
+        { code: 'VIBE', title: '情緒價值批發商', emoji: '✨', color: '#ec4899', summary: '就算全場翻車，也能用一句沒事啦好酷圓過去。', bestMatch: 'CHAOS', worstMatch: 'GOBLIN', similarTypes: ['CHAOS'], similarNote: '都能在混亂現場穩住氣氛。', bonusTypes: ['CHAOS'], bonusPoints: 2, manual: '聚會必備吉祥物，請定期投餵點心。' }
       ],
       questions: [
         {
@@ -356,9 +356,18 @@
         const normalizedTypes = rawTypes.map(t => {
           const legacyList = t.similarType ? [t.similarType] : [];
           const list = Array.isArray(t.similarTypes) ? t.similarTypes : legacyList;
+          const bonusList = Array.isArray(t.bonusTypes)
+            ? t.bonusTypes
+            : (t.bonusType ? [t.bonusType] : []);
+          const rawBonusPts = Number(t.bonusPoints ?? 1);
+          const bonusPoints = Number.isFinite(rawBonusPts)
+            ? Math.max(1, Math.min(10, Math.round(rawBonusPts)))
+            : 1;
           return {
             ...t,
-            similarTypes: Array.from(new Set(list.filter(Boolean)))
+            similarTypes: Array.from(new Set(list.filter(Boolean))),
+            bonusTypes: Array.from(new Set(bonusList.filter(Boolean))),
+            bonusPoints
           };
         });
         return {
@@ -644,10 +653,44 @@
 
     function computeResult() {
       const scores = {};
-      state.config.types.forEach(t => { scores[t.code] = 0; });
+      const baseScores = {};
+      state.config.types.forEach(t => {
+        scores[t.code] = 0;
+        baseScores[t.code] = 0;
+      });
       state.play.answers.forEach(w => {
         Object.entries(w || {}).forEach(([code, val]) => {
-          if (code in scores) scores[code] += Number(val) || 0;
+          if (code in scores) {
+            const pts = Number(val) || 0;
+            scores[code] += pts;
+            baseScores[code] += pts;
+          }
+        });
+      });
+
+      const validCodeSet = new Set(state.config.types.map(t => t.code));
+      const initialSorted = [...state.config.types].sort((a, b) => (scores[b.code] || 0) - (scores[a.code] || 0));
+      const initialWinner = initialSorted[0] || state.config.types[0];
+      const initialTopScore = scores[initialWinner.code] || 0;
+      const triggerSources = initialTopScore > 0
+        ? initialSorted.filter(t => (scores[t.code] || 0) === initialTopScore)
+        : [];
+
+      // 當主力人格（或同分並列）觸發時，為其設定的「加分人格（可複選）」累加額外分數
+      const bonusApplied = [];
+      triggerSources.forEach(src => {
+        const bonusList = Array.isArray(src.bonusTypes) ? src.bonusTypes : [];
+        const pts = Math.max(1, Math.min(10, Number(src.bonusPoints) || 1));
+        bonusList.forEach(targetCode => {
+          if (validCodeSet.has(targetCode) && targetCode in scores) {
+            scores[targetCode] += pts;
+            bonusApplied.push({
+              sourceCode: src.code,
+              sourceTitle: src.title,
+              targetCode,
+              points: pts
+            });
+          }
         });
       });
 
@@ -661,7 +704,7 @@
       const winner = sorted[0] || state.config.types[0];
       const topScore = scores[winner.code] || 0;
       const coWinners = sorted.slice(1).filter(t => (scores[t.code] || 0) === topScore && topScore > 0);
-      return { winner, coWinners, scores, percentages };
+      return { winner, coWinners, scores, baseScores, percentages, bonusApplied };
     }
 
     function render() {
@@ -751,7 +794,7 @@
     }
 
     function renderResultScreen(res) {
-      const { winner, coWinners, percentages } = res;
+      const { winner, coWinners, percentages, bonusApplied = [] } = res;
       const typeMap = Object.fromEntries(state.config.types.map(t => [t.code, t]));
       const best = typeMap[winner.bestMatch];
       const worst = typeMap[winner.worstMatch];
@@ -816,6 +859,22 @@
                 </div>
               `;
             })()}
+
+            ${bonusApplied.length ? `
+              <div class="theme-card-alt p-4 space-y-2">
+                <div class="text-xs font-black uppercase tracking-wider" style="color: var(--accent-color);">🚀 已觸發加分人格（額外累加）</div>
+                <div class="flex flex-wrap gap-2">
+                  ${bonusApplied.map(b => {
+                    const target = typeMap[b.targetCode];
+                    return `
+                      <span class="px-3 py-1 rounded-full text-xs font-black bg-white text-gray-900 border border-gray-300">
+                        ${escapeHtml(b.sourceTitle)} → ${target ? `${escapeHtml(target.emoji)} ${escapeHtml(target.title)}` : escapeHtml(b.targetCode)} +${b.points} 分
+                      </span>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
           </div>
 
           <div class="flex flex-wrap justify-center gap-3">
@@ -927,6 +986,28 @@
                     }).join('')}
                   </div>
                   <input type="text" value="${escapeHtml(t.similarNote || '')}" oninput="state.config.types[${i}].similarNote = this.value; saveConfig();" placeholder="自定義相似人格說明（選填）" class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-gray-900 text-xs" />
+                </div>
+                <div class="sm:col-span-6 bg-white p-2.5 rounded-lg border space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-[11px] font-bold muted-text">加分人格（可複選・主力觸發時額外累加）</div>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-800">
+                      <span>每次加分</span>
+                      <input type="number" min="1" max="10" value="${Math.max(1, Math.min(10, Number(t.bonusPoints) || 1))}" oninput="updateBonusPoints(${i}, this.value)" class="w-14 px-1.5 py-0.5 rounded border bg-gray-50 text-center font-black" />
+                      <span>分</span>
+                    </label>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${state.config.types.map(optType => {
+                      const bonusList = Array.isArray(t.bonusTypes) ? t.bonusTypes : (t.bonusType ? [t.bonusType] : []);
+                      const checked = bonusList.includes(optType.code);
+                      return `
+                        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-md border text-[11px] font-bold cursor-pointer ${checked ? 'bg-pink-100 border-pink-500 text-pink-950' : 'bg-gray-50 border-gray-200 text-gray-700'}">
+                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleBonusType(${i}, '${escapeHtml(optType.code)}', this.checked)" class="rounded" />
+                          <span>${escapeHtml(optType.emoji)} ${escapeHtml(optType.code)}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
                 </div>
               </div>
             `).join('')}
@@ -1064,6 +1145,8 @@
         worstMatch: '',
         similarTypes: state.config.types[0]?.code ? [state.config.types[0].code] : [],
         similarNote: '',
+        bonusTypes: [],
+        bonusPoints: 1,
         manual: '請填寫使用說明書。'
       });
       saveConfig();
@@ -1085,39 +1168,26 @@
       render();
     }
 
-    function removeType(index) {
-      if (state.config.types.length <= 2) return showToast('至少保留 2 種人格', '⚠️');
-      state.config.types.splice(index, 1);
+    function toggleBonusType(typeIndex, targetCode, checked) {
+      const targetType = state.config.types[typeIndex];
+      if (!targetType) return;
+      const current = new Set(Array.isArray(targetType.bonusTypes) ? targetType.bonusTypes : (targetType.bonusType ? [targetType.bonusType] : []));
+      if (checked) {
+        current.add(targetCode);
+      } else {
+        current.delete(targetCode);
+      }
+      targetType.bonusTypes = Array.from(current);
+      delete targetType.bonusType;
       saveConfig();
       render();
     }
 
-    function addQuestion() {
-      if (state.config.questions.length >= MAX_QUESTIONS) return showToast(`最多只能有 ${MAX_QUESTIONS} 題`, '⚠️');
-      const firstCode = state.config.types[0]?.code || 'CHAOS';
-      state.config.questions.push({
-        id: 'q_' + Date.now(),
-        prompt: '新的趣味問題',
-        options: [
-          { label: '選項 A', weights: { [firstCode]: 2 } },
-          { label: '選項 B', weights: { [firstCode]: 1 } },
-          { label: '選項 C', weights: { [firstCode]: 2 } },
-          { label: '選項 D', weights: { [firstCode]: 1 } }
-        ]
-      });
-      saveConfig();
-      render();
-    }
-
-    function removeQuestion(index) {
-      if (state.config.questions.length <= 1) return showToast('至少保留 1 題', '⚠️');
-      state.config.questions.splice(index, 1);
-      saveConfig();
-      render();
-    }
-
-    function updateOptionWeight(qi, oi, code, pts) {
-      state.config.questions[qi].options[oi].weights = { [code]: Number(pts) || 0 };
+    function updateBonusPoints(typeIndex, rawPts) {
+      const targetType = state.config.types[typeIndex];
+      if (!targetType) return;
+      const parsed = Number(rawPts);
+      targetType.bonusPoints = Number.isFinite(parsed) ? Math.max(1, Math.min(10, Math.round(parsed))) : 1;
       saveConfig();
     }
 
@@ -1190,7 +1260,20 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || '{}'));
-          state.config = { ...clone(DEFAULT_CONFIG), ...parsed };
+          const merged = { ...clone(DEFAULT_CONFIG), ...parsed };
+          if (Array.isArray(merged.types)) {
+            merged.types = merged.types.slice(0, MAX_TYPES).map(t => {
+              const bonusList = Array.isArray(t.bonusTypes) ? t.bonusTypes : (t.bonusType ? [t.bonusType] : []);
+              const rawPts = Number(t.bonusPoints ?? 1);
+              return {
+                ...t,
+                similarTypes: Array.from(new Set((Array.isArray(t.similarTypes) ? t.similarTypes : (t.similarType ? [t.similarType] : [])).filter(Boolean))),
+                bonusTypes: Array.from(new Set(bonusList.filter(Boolean))),
+                bonusPoints: Number.isFinite(rawPts) ? Math.max(1, Math.min(10, Math.round(rawPts))) : 1
+              };
+            });
+          }
+          state.config = merged;
           saveConfig();
           render();
           showToast('已匯入 JSON 設定', '📥');
